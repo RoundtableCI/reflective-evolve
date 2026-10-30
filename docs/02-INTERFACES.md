@@ -107,6 +107,8 @@ interface IMemoryRegistry {
 - **Memory commitment check** (required by the PS: the verifier must "verify the IPFS memory commitment"): `submitImprovement` requires `entryId == keccak256(abi.encodePacked(cid, scoreHashOld, scoreHashNew, taskSignature, author))`. This binds the on-chain record to the exact CID and scores submitted, not just a CID stored next to an arbitrary id. It does not bind the CID to the proof, so say so if asked.
 - Negative entries have no score hashes, so `submitNegative` requires `entryId == keccak256(abi.encodePacked(cid, taskSignature, author))`.
 - `author` is `msg.sender` in both checks, so each transaction must be signed with that agent's own key.
+- `submitImprovement` rejects a proof that has already been used (`ProofReused`), because a new CID would otherwise give the same proof a new `entryId` and a second reward.
+- A proof is not bound to the author's address, so it could be copied from the mempool and submitted from another wallet.
 
 ## 4. Bridge HTTP API (`bridge/`, port 8787)
 
@@ -114,9 +116,9 @@ interface IMemoryRegistry {
 |---|---|---|---|
 | POST | `/pin` | memory entry JSON | `{ "cid": "bafy..." }` |
 | GET | `/entry/:cid` | | memory entry JSON (via gateway, cached) |
-| POST | `/submit` | `{entry_id, task_signature, cid, score_hash_old, score_hash_new, proof_hex, instances, supersedes}` | `{ "tx": "0x..", "status": "verified|rejected" }` |
-| POST | `/submit-negative` | `{entry_id, task_signature, cid, supersedes}` | `{ "tx": "0x.." }` |
-| POST | `/evidence` | `{reused_entry_id, supported, reporter_entry_id}` | `{ "tx": "0x.." }` |
+| POST | `/submit` | `{agent_id, entry_id, task_signature, cid, score_hash_old, score_hash_new, proof_hex, instances, supersedes}` | `{ "tx": "0x..", "status": "verified|rejected", "block", "reward_wei", "tier" }`, or `{ "tx": null, "status": "rejected", "reason" }` |
+| POST | `/submit-negative` | `{agent_id, entry_id, task_signature, cid, supersedes}` | `{ "tx": "0x.." }` |
+| POST | `/evidence` | `{agent_id, reused_entry_id, supported, reporter_entry_id}` | `{ "tx": "0x.." }` |
 | GET | `/memory?task=<signature>&k=5` | | ranked entries `[ {entry_id, cid, tier, confidence, entry} ]` |
 | GET | `/events` | SSE | live event stream (below) |
 | POST | `/events` | one event (section 5) | `{ "ok": true }`. Agents push events here for fan-out to dashboard clients |

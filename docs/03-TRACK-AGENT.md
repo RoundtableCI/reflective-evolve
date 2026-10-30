@@ -75,4 +75,4 @@ Agent B satisfies the PS requirement that a second agent "query the smart contra
 
 ## Stub contracts for parallel work
 
-Until the bridge is ready, `memory.py` and `entry.py` read and write `shared/baked/*.json`. Until ZK is ready, `entry.py` computes a placeholder keccak hash flagged `placeholder: true`. Swap to Poseidon through `zk/hash.py` once it exists.
+`--offline` replays fixtures and settles with `BakedSettlement`, which reads and writes `shared/baked/*.json`. Add `--chain` to replay fixtures but settle for real through `ChainSettlement`. `entry.py` uses Poseidon through `zk/hash.py` whenever `ezkl` is installed, and only falls back to a keccak hash flagged `placeholder: true` without it. `ChainSettlement` refuses placeholder entries. `--offline` has no `ttl-cache` V1 or V2 fixtures yet, so `ttl-cache` needs a live LLM.

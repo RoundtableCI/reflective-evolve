@@ -1,5 +1,7 @@
+import base64
 import hashlib
 import json
+import logging
 import re
 from pathlib import Path
 
@@ -9,6 +11,9 @@ PIN_URL = "https://uploads.pinata.cloud/v3/files"
 DEFAULT_GATEWAY = "https://gateway.pinata.cloud"
 TIMEOUT_S = 30
 CID_PATTERN = re.compile(r"^[A-Za-z0-9-]{10,100}$")
+RAW_SHA256_PREFIX = bytes([0x01, 0x55, 0x12, 0x20])  # CIDv1, raw codec, sha2-256, 32 bytes
+
+log = logging.getLogger(__name__)
 
 
 def canonical_bytes(entry):
@@ -17,6 +22,17 @@ def canonical_bytes(entry):
 
 def valid_cid(cid):
     return bool(CID_PATTERN.match(cid))
+
+
+def check_content(cid, body):
+    """A gateway is only a transport, so the bytes must hash to the CID before we trust them."""
+    if not cid.startswith("bafk"):
+        log.warning("Cannot verify %s locally, only raw CIDv1 is checked", cid)
+        return
+    encoded = cid[1:].upper()
+    decoded = base64.b32decode(encoded + "=" * (-len(encoded) % 8))
+    if decoded != RAW_SHA256_PREFIX + hashlib.sha256(body).digest():
+        raise ValueError(f"Gateway content does not match {cid}")
 
 
 class EntryStore:
@@ -61,6 +77,7 @@ class EntryStore:
             return json.loads(cached.read_bytes())
         response = self.client.get(self.gateway_url(cid), follow_redirects=True)
         response.raise_for_status()
+        check_content(cid, response.content)
         entry = response.json()
         cached.write_bytes(canonical_bytes(entry))
         return entry
