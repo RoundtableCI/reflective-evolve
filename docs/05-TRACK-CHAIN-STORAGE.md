@@ -15,7 +15,7 @@ Implements `IMemoryRegistry` exactly as in `02-INTERFACES.md`. Logic:
   4. Call the verifier. Revert `ProofInvalid` on failure.
   5. Store the entry with `verified = true`, `tier = Candidate`. Index by task signature.
   6. Call `RewardEscrow.payReward(author)`. Emit `ImprovementRecorded` and `RewardPaid`.
-- `submitNegative`: store `verified = false`, no reward. Anyone may submit but the dashboard labels it unverified.
+- `submitNegative`: require `entryId == keccak256(abi.encodePacked(cid, taskSignature, author))`, then store `verified = false`, no reward. Anyone may submit but the dashboard labels it unverified.
 - `postEvidence(reusedEntryId, supported, reporterEntryId)`:
   - Require `reporterEntryId` is a verified entry authored by `msg.sender` (this ties evidence to a proven outcome, which blocks spam).
   - Increment `supported` or `contradicted`, then recompute the tier: `1 -> Validated`, `2 -> Trusted`, `3 -> Canonical` (only counting `supported - contradicted`), demote one tier if `contradicted > supported`.
