@@ -1,0 +1,76 @@
+# 03 - Track A: Agent Engine (`agent/`)
+
+Owner: _assign_. Language: Python 3.11. Depends on: `02-INTERFACES.md` only. Mock the bridge and ZK with stubs until those tracks land.
+
+## Deliverables
+
+1. `agent/llm.py` - Featherless client. Pinned model ids, `temperature=0`, retries, logs `sha256(prompt)` and `sha256(response)` for every call.
+2. `agent/tasks/` - 3 task families, each with `spec.md`, visible tests, edge-case tests, a benchmark script, and a `task_signature`.
+3. `agent/harness.py` - runs candidate code in a sandbox (subprocess with timeout, no network, tmp dir), returns the integer score vector from `02-INTERFACES.md`.
+4. `agent/loop.py` - generate -> score -> critique -> revise, up to V3, with changelog.
+5. `agent/memory.py` - retrieval from the bridge, ranking, token-budgeted prompt injection, negative memory handling.
+6. `agent/entry.py` - builds the memory entry JSON and the Poseidon score hashes (call into `zk/` helper).
+7. `agent/events.py` - emits the SSE/JSONL events defined in the interface doc.
+8. `agent/cli.py` - `python -m agent run --task lru-cache --agent A --memory off|on [--offline]`.
+9. `agent/experiment.py` - the A/B runner for the headline demo (D3).
+
+## Loop details
+
+```
+retrieve (if memory on) -> V1 = generate(spec, lessons, avoid)
+for n in 1..2:
+    s_n   = harness(V_n)
+    crit  = critic(spec, V_n, s_n)          # DeepSeek-R1, structured JSON findings
+    V_n+1 = revise(spec, V_n, crit)         # Qwen coder
+    s_n+1 = harness(V_n+1)
+    if total(s_n+1) > total(s_n): entry(kind=improvement), request proof
+    else:                         entry(kind=regression), keep V_n, store as negative memory
+```
+
+- Generator and critic are different models. Never let the generator grade itself.
+- The critic returns JSON: `{findings:[{severity,issue,suggested_fix}], quality_score:int}`. `quality_score` is axis 3 of the vector. Parse defensively. On parse failure, retry once, then score axis 3 as 0 and log it.
+- `changelog` is produced by a third small call that summarises the diff plus critique into bullet points. Cache it. Also run `difflib.unified_diff` to produce the diff deterministically.
+- Retry budget: max 2 retries per LLM call. Total wall time per run target: under 3 minutes.
+
+## Scoring harness rules
+
+- `correctness`, `robustness`, `efficiency` are fully deterministic. Same code gives same vector.
+- Pin the harness in a Docker image or at least a hashed test directory. Record `test_suite_hash` and `image_digest` in the entry.
+- Efficiency: run the benchmark 3 times, take the median, map to 0..100 with a fixed documented curve per task.
+- Cap sandbox output and runtime. Treat a crash or timeout as 0 on the affected axes.
+
+## Task design (this decides whether the demo works)
+
+Make tasks where a naive V1 reliably misses edge cases that a critique can find. Examples:
+
+| Signature | Trap in V1 |
+|---|---|
+| `lru-cache` | capacity 0, update-existing-key ordering, `None` values |
+| `rate-limiter` | clock boundaries, burst after idle, concurrent keys |
+| `interval-merge` | touching intervals, unsorted input, empty list, single point |
+
+Agent B's demo task is a **sibling** with the same trap classes (for example `ttl-cache` shares capacity-0 and None-value traps). Inherited lessons then have real transferable value. Verify by running B without memory several times: V1 must reliably fail some robustness tests that memory would have prevented. If it doesn't, tune the task, not the claim.
+
+## Memory retrieval
+
+1. `GET /memory?task=<sig>&k=8` returns candidates. Also query sibling signatures listed in `tasks/siblings.json`.
+2. Rank by `tier` (canonical > trusted > validated > candidate) then confidence, then recency.
+3. Fit to a token budget (default 800 tokens): include `hypothesis`, `fix summary` and a 3-line diff excerpt. Drop lowest-ranked first.
+4. Split into **Lessons** (improvements) and **Avoid** (regressions and contradicted entries).
+5. Emit `memory.retrieved` so the dashboard shows what was inherited.
+6. After the run, call `/evidence` for each entry that was used: `supported=true` if the final proven delta is positive, else `false`.
+
+## Experiment (D3, the headline)
+
+`experiment.py` runs, for the sibling task: 3 trials of B with memory off, 3 trials with memory on. Output a JSON summary: mean V1 score each way, mean final score each way, and the proven delta. Save to `shared/baked/experiment.json` for the dashboard and the demo.
+
+## Definition of done
+
+- `python -m agent run --task lru-cache --agent A --memory off --offline` completes with realistic events and a baked entry.
+- Online run produces V1 -> V3 with at least one clear improvement.
+- A and B can run concurrently with different keys.
+- No secrets in logs. Every LLM call logged with model id and hashes.
+
+## Stub contracts for parallel work
+
+Until the bridge is ready, `memory.py` and `entry.py` read and write `shared/baked/*.json`. Until ZK is ready, `entry.py` computes a placeholder keccak hash flagged `placeholder: true`. Swap to Poseidon through `zk/hash.py` once it exists.
