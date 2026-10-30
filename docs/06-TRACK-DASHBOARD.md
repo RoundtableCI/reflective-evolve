@@ -52,12 +52,51 @@ Live table of `ImprovementRecorded`, `EvidencePosted`, `RewardPaid` with CIDs, a
 - `viem` public client on Sepolia for direct log reads as a fallback if the bridge stream is down.
 - A run picker lists runs from `shared/baked/` plus live ones.
 
-## Look and feel
+## Design system (frozen — do not improvise colours or type mid-build)
 
-- Distinct visual identity (not a default admin template). Suggested: deep ink background, a restrained grid, monospace for hashes and code, a clean sans for UI, a single electric accent for verified state, subtle glow on verified nodes.
-- Motion tells the story: nodes appear in order, edges draw, scores count up, the proof stepper ticks. Keep durations short.
-- Make the landing page a crisp one-screen explanation with a "Watch a run" button that starts the replay. Judges will often see this first.
-- Responsive down to laptop projector sizes. Test at 1280x720.
+This is a judging requirement in disguise: "stunning UI" is a tiebreaker against teams who ship a JSON dump with a progress bar. Treat this section like `02-INTERFACES.md` — one person owns it, everyone else consumes it as Tailwind tokens, nobody freelances a new colour or font at hour 20.
+
+**Identity.** Not a crypto-dashboard template, not an admin panel. The reference feeling is a cathode-glow lab instrument: dark, precise, slightly alive, reads clearly on a projector from the back of a room.
+
+**Colour tokens** (`tailwind.config` extend, also as CSS vars for non-Tailwind spots):
+
+| Token | Hex | Use |
+|---|---|---|
+| `bg-0` | `#07080B` | page background |
+| `bg-1` | `#0D0F14` | panel background |
+| `bg-2` | `#15181F` | raised card / hover |
+| `line` | `#242833` | hairline borders |
+| `text-hi` | `#EDEFF4` | primary text |
+| `text-lo` | `#8A8F9C` | secondary text |
+| `accent` | `#5EE6C8` | verified / success / "proven" — the signature colour, used sparingly so it still pops |
+| `accent-dim` | `#2A4A44` | accent at low emphasis (borders, backgrounds) |
+| `warn` | `#F2A65A` | regression / negative memory / pending |
+| `danger` | `#F05D6B` | failed / reverted / contradicted |
+| `chain` | `#8E7CF0` | on-chain-specific elements (tx, verifier, Etherscan links), keeps "proof" and "chain" visually distinct |
+
+Rule: a screen uses at most 2 of {accent, warn, danger, chain} active at once, plus neutrals. If everything is glowing, nothing reads as a signal.
+
+**Type.** `Geist` or `Inter` for UI text, `JetBrains Mono` or `IBM Plex Mono` for everything that is a hash, address, CID, score, or code (diffs, score ribbon numbers, node ids). This split alone is what makes it look like a serious systems tool instead of a marketing page. Scale: 12 / 13 / 15 / 18 / 24 / 36px, line-height 1.4 for body, 1.1 for numerics. Numbers that animate (scores, counters) are tabular-nums so digits don't jitter sideways.
+
+**Grid and spacing.** 8px base unit. Panels sit on a 12-column grid with 24px gutters, 1px hairline `line` borders (never heavy drop shadows — depth comes from background-layer contrast: `bg-0` < `bg-1` < `bg-2`). Corner radius 10px on cards, 6px on chips/badges, full round on status dots.
+
+**Signature visual motifs** (pick 2-3, execute them well rather than attempting all):
+1. **Glow on verified.** A node, badge or stepper step that reaches "verified on-chain" gets a short (300ms) outward `accent` glow pulse once, then settles to a thin steady accent border. Never a permanent pulsing glow — that reads as "still loading," not "done."
+2. **Scanline / hash-chip texture.** Hash and CID chips (`HashChip`) show a truncated monospace value (`0x4f2a…9c1`) with a tiny copy icon and an external-link icon; on hover the full value fades in via tooltip. This recurs everywhere (nodes, chain log, proof stepper) so the eye learns the pattern once.
+3. **Count-up numerics.** Score totals and the A/B delta count up from the old value to the new one over ~600ms with an ease-out, never a hard cut. This is the single highest-leverage animation in the whole app — it's what sells "the agent actually got better" in the demo video.
+
+**Motion rules.** 150-250ms for hovers/focus, 400-600ms for state transitions (node completing, stepper advancing), 600-900ms for narrative beats (count-ups, graph layout settling). Nothing loops indefinitely except a genuine "running" spinner. Respect `prefers-reduced-motion`: swap all of the above for instant state changes, no exceptions.
+
+**Iconography.** One icon set only (`lucide-react`). No emoji anywhere in the shipped UI.
+
+**Landing / home.** One screen, no scroll-chasing: a one-line thesis ("Self-improving agents that prove it, and remember it, together."), the 4-step mechanism as a tiny inline diagram (not prose), and one primary action — "Watch a live run" — which starts the baked replay immediately. This is what judges see first if they click the demo link cold; it must explain the whole idea in under 10 seconds of reading.
+
+**Responsiveness.** Design and test at 1280x720 first (projector/screen-share reality), then confirm it doesn't break below that. Not a mobile-first product — don't spend time on phone layouts.
+
+## Look and feel — execution notes
+
+- Motion tells the story: nodes appear in order, edges draw, scores count up, the proof stepper ticks. Keep durations per the motion rules above.
+- Every screen in section "Screens" above is a consumer of the tokens here, not a place to introduce new ones. If a screen seems to need a new colour, it's a sign the information should be encoded as a badge/label instead.
 
 ## Definition of done
 
