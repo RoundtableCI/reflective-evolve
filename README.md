@@ -115,6 +115,13 @@ On Sepolia, from `shared/deployments.sepolia.json`:
 | RewardEscrow | `0xaE091221A5B143e9aC0E76989Cc052D3708d1F31` |
 | Halo2Verifier | `0x83D106D8e5224DCd5Da23Ed2367bcc73723B35d2` |
 
+A real run with live models, recorded in `shared/baked/real-a.events.jsonl`:
+
+| Step | Scores | Sepolia transaction |
+|---|---|---|
+| V1 to V2, verified improvement, 0.001 ETH reward | 9400 to 9850 | [`0x8ddcec06…f307`](https://sepolia.etherscan.io/tx/0x8ddcec061ee779f3b337bf559508ebedbab436c6c1bf3360551b8fd85e8cf307) |
+| V2 to V3, stored as negative memory | 9850 to 9640 | [`0xc8e7ff50…6824`](https://sepolia.etherscan.io/tx/0xc8e7ff504bf3d72d31e891f7b223ba949335704fd880f7675a2d6b797e6d6824) |
+
 ## A/B result
 
 Agent B's first attempt at `ttl-cache`, 5 trials each way, using one lesson from Agent A's live `lru-cache` run. Trial count and reporting were fixed before the run. Results and every generated solution are in `shared/baked/`.
