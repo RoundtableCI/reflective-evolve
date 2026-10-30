@@ -137,7 +137,9 @@ class ChainSettlement:
 
     def _pin(self, entry, parent_id):
         pin = self.tree.node(parent_id, "pin", entry["to_version"], "Pin memory entry")
-        cid = self._post("/pin", entry)["cid"]
+        reply = self._post("/pin", entry)
+        cid = reply["cid"]
+        self.gateway_url = reply.get("gateway_url")
         self.tree.done(pin)
         return cid, pin
 
@@ -172,7 +174,7 @@ class ChainSettlement:
             cid, entry["score_hash_old"], entry["score_hash_new"], entry["task_signature"], entry["agent_address"]
         )
         save_record(self.sink, entry_id, cid, entry)
-        self.sink.emit("ipfs.pinned", {"entry_id": entry_id, "cid": cid, "gateway_url": None})
+        self.sink.emit("ipfs.pinned", {"entry_id": entry_id, "cid": cid, "gateway_url": self.gateway_url})
 
         submit = self.tree.node(pin, "submit", entry["to_version"], "Submit on-chain")
         self.sink.emit("chain.tx", {"entry_id": entry_id, "tx": None, "status": "pending", "etherscan_url": None})
@@ -203,7 +205,7 @@ class ChainSettlement:
         cid, pin = self._pin(entry, parent_id)
         entry_id = entries.derive_negative_entry_id(cid, entry["task_signature"], entry["agent_address"])
         save_record(self.sink, entry_id, cid, entry)
-        self.sink.emit("ipfs.pinned", {"entry_id": entry_id, "cid": cid, "gateway_url": None})
+        self.sink.emit("ipfs.pinned", {"entry_id": entry_id, "cid": cid, "gateway_url": self.gateway_url})
         submit = self.tree.node(pin, "submit", entry["to_version"], "Submit on-chain")
         reply = self._post(
             "/submit-negative",

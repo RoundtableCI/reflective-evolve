@@ -78,7 +78,8 @@ def create_app(offline=None, store=None, chain=None):
         if not jwt:
             raise HTTPException(503, "PINATA_JWT is not set")
         try:
-            return {"cid": store.pin(entry)}
+            cid = store.pin(entry)
+            return {"cid": cid, "gateway_url": store.gateway_url(cid)}
         except httpx.HTTPError as error:
             raise HTTPException(502, f"Pinata upload failed: {type(error).__name__}") from error
 
