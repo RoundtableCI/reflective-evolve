@@ -33,6 +33,7 @@ def parse_args(argv=None):
     ab = commands.add_parser("experiment")
     ab.add_argument("--task", default="ttl-cache")
     ab.add_argument("--trials", type=int, default=5)
+    commands.add_parser("experiment-attest")
     return parser.parse_args(argv)
 
 
@@ -48,6 +49,16 @@ def main(argv=None):
         result = experiment.run(FeatherlessClient(), args.task, memory.retrieve_baked(), args.trials)
         experiment.OUTPUT.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
         print(f"off {result['off']['mean_total']} on {result['on']['mean_total']} wrote {experiment.OUTPUT}")
+        return
+    if args.command == "experiment-attest":
+        from eth_account import Account
+
+        sink = EventSink(f"ab-attest-{int(time.time())}", "agentB", os.environ["BRIDGE_URL"], os.environ.get("BRIDGE_TOKEN"))
+        settlement = ChainSettlement(sink, loop.Tree(sink), os.environ["BRIDGE_URL"], "agentB", token=os.environ.get("BRIDGE_TOKEN"))
+        author = Account.from_key(os.environ["AGENT_B_PRIVATE_KEY"]).address
+        result = experiment.attest(json.loads(experiment.OUTPUT.read_text(encoding="utf-8")), settlement, author)
+        experiment.OUTPUT.write_text(json.dumps(result, indent=1) + chr(10), encoding="utf-8")
+        print(result["proven"])
         return
     agent_id = f"agent{args.agent}"
     run_id = args.run_id or f"{args.task}-{agent_id}-{int(time.time())}"
