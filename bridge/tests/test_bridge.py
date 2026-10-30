@@ -60,7 +60,7 @@ def test_pin_sends_canonical_bytes_and_caches_them(tmp_path):
     def handler(request):
         seen["body"] = request.read()
         seen["auth"] = request.headers["authorization"]
-        return httpx.Response(200, json={"IpfsHash": "bafyexamplecid"})
+        return httpx.Response(200, json={"data": {"cid": "bafyexamplecid"}})
 
     store = pinata(handler, tmp_path)
     assert store.pin({"b": 1, "a": 2}) == "bafyexamplecid"

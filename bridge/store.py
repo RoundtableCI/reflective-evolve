@@ -5,7 +5,7 @@ from pathlib import Path
 
 import httpx
 
-PIN_URL = "https://api.pinata.cloud/pinning/pinFileToIPFS"
+PIN_URL = "https://uploads.pinata.cloud/v3/files"
 DEFAULT_GATEWAY = "https://gateway.pinata.cloud"
 TIMEOUT_S = 30
 CID_PATTERN = re.compile(r"^[A-Za-z0-9-]{10,100}$")
@@ -42,10 +42,10 @@ class EntryStore:
             PIN_URL,
             headers={"Authorization": f"Bearer {self.jwt}"},
             files={"file": (f"{name}.json", body, "application/json")},
-            data={"pinataMetadata": json.dumps({"name": name}), "pinataOptions": json.dumps({"cidVersion": 1})},
+            data={"network": "public", "name": name},
         )
         response.raise_for_status()
-        cid = response.json()["IpfsHash"]
+        cid = response.json()["data"]["cid"]
         self._cache_path(cid).write_bytes(body)
         return cid
 
