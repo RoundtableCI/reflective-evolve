@@ -17,8 +17,8 @@ export function RunNotFound({ id }: { id: string }) {
             Connect live
           </button>
         ) : null}
-        <Link href="/run/run-a-lru" className="btn w-fit">
-          Open the sample run
+        <Link href="/run/real-a" className="btn w-fit">
+          Open the recorded run
         </Link>
       </div>
     </div>

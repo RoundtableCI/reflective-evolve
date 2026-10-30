@@ -1,6 +1,6 @@
 "use client";
 
-import { animate, useReducedMotion } from "framer-motion";
+import { animate, useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import type { Tier } from "@/lib/events";
 import { truncateHash } from "@/lib/format";
@@ -40,6 +40,29 @@ const CUTS = ["100", "70", "50", "35", "20", "10", "0"];
 const SEALED = 1;
 const CLEAN = CUTS.length - 1;
 const STEP_MS = 60;
+const ENTRANCE_MS = 2000;
+
+// Stays true once enough of the element is on screen, so its entrance plays one time.
+export function useSeen<T extends HTMLElement>(amount = 0.2) {
+  const ref = useRef<T>(null);
+  const seen = useInView(ref, { once: true, amount });
+  return { ref, seen };
+}
+
+// For data-entrance in app/styles/entrance.css. Goes on an element that is always mounted, since the
+// watcher starts with it. Use amount 0 on anything that can outgrow the screen.
+export function useEntrance<T extends HTMLElement>(amount = 0.2) {
+  const { ref, seen } = useSeen<T>(amount);
+  const [played, setPlayed] = useState(false);
+
+  useEffect(() => {
+    if (!seen) return;
+    const timer = setTimeout(() => setPlayed(true), ENTRANCE_MS);
+    return () => clearTimeout(timer);
+  }, [seen]);
+
+  return { ref, entrance: played ? "done" : seen ? "play" : "wait" };
+}
 
 // Runs from `from` on arrival, then from the old value whenever the value changes.
 export function CountUp({ value, from = value, delay = 0 }: { value: number; from?: number; delay?: number }) {
@@ -160,6 +183,7 @@ const STATUS: Record<string, { text: string; glyph: GlyphName; tone?: string }> 
   failed: { text: "failed", glyph: "cross", tone: "regression" },
   verified: { text: "verified", glyph: "tick", tone: "verified" },
   regression: { text: "regression", glyph: "crack", tone: "regression" },
+  avoid: { text: "avoid", glyph: "crack", tone: "regression" },
   unverified: { text: "unverified", glyph: "crack", tone: "regression" },
   measured: { text: "measured, not proven", glyph: "sample" },
   proven: { text: "verified", glyph: "tick" },

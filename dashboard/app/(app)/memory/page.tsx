@@ -5,8 +5,8 @@ import { BarValue } from "@/components/charts";
 import { EntryAudit } from "@/components/EntryAudit";
 import { MemoryLadder } from "@/components/MemoryLadder";
 import { rippleChange } from "@/components/Ripple";
-import { SampleNote, StatusBadge, TierBadge } from "@/components/ui";
-import { bakedMemory, type MemoryEntry } from "@/lib/baked";
+import { StatusBadge, TierBadge, useEntrance } from "@/components/ui";
+import { SNAPSHOT_NOTE, bakedMemory, type MemoryEntry } from "@/lib/baked";
 import { fetchMemory } from "@/lib/bridge";
 import { useRuns } from "@/lib/store";
 
@@ -20,6 +20,7 @@ export default function MemoryPage() {
   const [asList, setAsList] = useState(false);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const { ref: entriesRef, entrance } = useEntrance<HTMLDivElement>(0);
 
   // Tier and confidence come from the bridge when it is connected. /memory has no evidence
   // history, so a live entry keeps whatever detail the baked registry already has.
@@ -71,7 +72,7 @@ export default function MemoryPage() {
       <header className="page-head">
         <div>
           <h1>Memory</h1>
-          <p>Lessons agents leave for each other. Trust rises as others reuse them. Dashed cards are mistakes to avoid.</p>
+          <p>Lessons agents leave for each other. Trust rises as others reuse them. Cards marked avoid are mistakes the next agent is warned about.</p>
         </div>
         <div className="flex items-center gap-4">
           <button type="button" className="btn" aria-pressed={asList} onClick={() => rippleChange(() => setAsList(!asList))}>
@@ -87,7 +88,7 @@ export default function MemoryPage() {
           </button>
         </p>
       ) : null}
-      {live !== "on" ? <SampleNote /> : null}
+      {live !== "on" ? <p className="sample-note">{SNAPSHOT_NOTE} Evidence is posted per run, so it credits every inherited entry, not only the ones that helped.</p> : null}
       <div className="memory-filter" role="group" aria-label="Filter by task">
         <button type="button" className="btn" aria-pressed={task === null} onClick={() => filter(null)}>
           All <span>{entries.length}</span>
@@ -99,7 +100,7 @@ export default function MemoryPage() {
         ))}
       </div>
       <div className="memory-layout" data-open={Boolean(entry)}>
-        <div className="min-h-0 min-w-0 overflow-auto">
+        <div ref={entriesRef} className="min-h-0 min-w-0 overflow-auto" data-entrance={entrance}>
           {asList ? (
             <table className="ledger">
               <thead>
@@ -127,7 +128,7 @@ export default function MemoryPage() {
                       <BarValue value={item.confidence} max={1} text={item.confidence.toFixed(2)} />
                     </td>
                     <td>
-                      <StatusBadge status={item.verified && item.contradicted <= item.supported ? "verified" : "unverified"} />
+                      <StatusBadge status={item.kind === "regression" ? "avoid" : item.verified && item.contradicted <= item.supported ? "verified" : "unverified"} />
                     </td>
                   </tr>
                 ))}
@@ -137,7 +138,7 @@ export default function MemoryPage() {
             <MemoryLadder entries={visible} selected={selected} onSelect={toggle} />
           )}
         </div>
-        {entry ? <EntryAudit entry={entry} sample={live !== "on"} onClose={() => rippleChange(() => setSelected(null))} /> : null}
+        {entry ? <EntryAudit entry={entry} onClose={() => rippleChange(() => setSelected(null))} /> : null}
       </div>
     </div>
   );

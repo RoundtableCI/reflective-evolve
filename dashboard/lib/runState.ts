@@ -1,5 +1,5 @@
 import type { InheritedEntry, NodeStatus, Role, RunEvent, Scores, Tier } from "./events";
-import { normaliseTier } from "./format";
+import { ipfsUrl, normaliseTier } from "./format";
 
 export interface RunNode {
   id: string;
@@ -191,14 +191,15 @@ function reduce(state: RunState, event: RunEvent): RunState {
     }
     case "ipfs.pinned": {
       const { entry_id, cid, gateway_url } = event.data;
-      const pinned = record(state, entry_id, { cid, gatewayUrl: gateway_url ?? undefined });
+      const gatewayUrl = gateway_url || ipfsUrl(cid);
+      const pinned = record(state, entry_id, { cid, gatewayUrl });
       if (state.proofs.some((p) => p.entryId === entry_id)) return pinned;
       // The contract has no from/to here, so the entry belongs to the newest unpinned proof.
       // Regressions are pinned too, but they have no proof and nothing matches.
       return updateProof(
         pinned,
         (p) => !p.entryId,
-        (p) => ({ ...p, step: 2, entryId: entry_id, cid, gatewayUrl: gateway_url ?? undefined }),
+        (p) => ({ ...p, step: 2, entryId: entry_id, cid, gatewayUrl }),
       );
     }
     case "chain.tx": {

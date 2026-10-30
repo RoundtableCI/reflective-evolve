@@ -1,7 +1,9 @@
-import { AXES, MAX_TOTAL, WEIGHTS, totalScore } from "@/lib/format";
-import { CountUp, Glyph, type GlyphName } from "./ui";
+"use client";
 
-// Position in a staggered entrance. app/styles/proof.css turns it into a delay.
+import { AXES, MAX_TOTAL, WEIGHTS, totalScore } from "@/lib/format";
+import { CountUp, Glyph, useEntrance, type GlyphName } from "./ui";
+
+// Position in a staggered entrance. app/styles/entrance.css and proof.css turn it into a delay.
 export const stagger = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
 const CLIMB_GAP = 0.38;
@@ -41,8 +43,9 @@ export function MirrorChart({
 }) {
   const width = (value: number) => (value / max) * reach;
   const style = seam ? ({ "--seam": `${seam}px` } as React.CSSProperties) : undefined;
+  const { ref, entrance } = useEntrance<HTMLDivElement>(0.3);
   return (
-    <div className="ab-chart" style={style} role="img" aria-label={label}>
+    <div ref={ref} className="ab-chart" style={style} data-entrance={entrance} role="img" aria-label={label}>
       {heads ? (
         <div className="ab-row ab-heads label">
           <span>Without memory</span>
@@ -50,10 +53,10 @@ export function MirrorChart({
           <span>With memory</span>
         </div>
       ) : null}
-      {rows.map((row) => {
+      {rows.map((row, i) => {
         const tone = tones(row, lowerIsBetter);
         return (
-          <div className="ab-row" key={row.name} data-strong={row.strong || undefined}>
+          <div className="ab-row" key={row.name} style={stagger(i)} data-strong={row.strong || undefined}>
             <div className="ab-bar" data-side="left" data-tone={tone.off}>
               <i style={{ width: `${width(row.off)}%` }} />
               <b style={{ right: `calc(${width(row.off)}% + 8px)` }}>{row.off}</b>

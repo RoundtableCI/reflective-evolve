@@ -1,20 +1,23 @@
 import type { StoryFacts } from "@/components/Story";
-import { bakedRun } from "./baked";
+import { REAL_RUN_ID, bakedRun } from "./baked";
 import { experiment, isProven } from "./experiment";
-import { totalScore } from "./format";
 
-// Read on the server and passed down, so the landing bundle does not carry the sample runs.
+// Read on the server and passed down, so the landing bundle does not carry the recorded runs.
 export function storyFacts(): StoryFacts {
   const { proven, trials, task_signature } = experiment;
+  const run = bakedRun(REAL_RUN_ID);
+  const finished = run?.events.find((event) => event.type === "run.finished");
+  const totals = finished?.type === "run.finished" ? finished.data.scores_by_version : {};
   return {
-    oldTotal: totalScore([70, 40, 60, 55]),
-    newTotal: totalScore([92, 75, 60, 70]),
+    oldTotal: Number(totals.V1),
+    newTotal: Number(totals.V2),
     offTotal: proven.off_total,
     onTotal: proven.on_total,
     delta: proven.delta,
     proven: isProven(experiment),
     trials,
     task: task_signature,
-    finding: bakedRun("run-a-lru")?.findings.V1[0].issue ?? "",
+    // The critic writes paragraphs, and the landing has room for one sentence.
+    finding: run?.findings.V1?.[0].issue.split(/(?<=\.)\s/)[0] ?? "",
   };
 }

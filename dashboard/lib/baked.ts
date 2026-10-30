@@ -1,5 +1,6 @@
 import data from "@/mock/baked.json";
 import type { RunEvent, Tier } from "./events";
+import { formatDay } from "./format";
 
 export interface Finding {
   severity: string;
@@ -22,15 +23,18 @@ export interface Evidence {
   ts: number;
   reporter: string;
   supported: boolean;
-  reporter_entry_id: string;
   tx: string;
   note: string;
 }
 
+export type EntryOrigin = "run" | "rehearsal" | "attestation";
+
 export interface MemoryEntry {
-  key: string;
   entry_id: string;
   cid: string;
+  tx: string;
+  // A recorded run, an earlier rehearsal, or an A/B attestation that records a result.
+  origin: EntryOrigin;
   author: string;
   agent_id: string;
   task_signature: string;
@@ -48,7 +52,6 @@ export interface MemoryEntry {
   created_at: number;
   evidence: Evidence[];
   promotions: { ts: number; tier: Tier }[];
-  reward_wei: string;
 }
 
 export interface ChainRow {
@@ -66,17 +69,20 @@ export interface ChainRow {
 export const bakedRuns = data.runs as unknown as BakedRun[];
 export const bakedMemory = data.memory as unknown as MemoryEntry[];
 export const bakedChain = data.chain as unknown as {
+  exported_at: number;
+  block: number;
   log: ChainRow[];
   balances: {
     agents: { label: string; address: string; wei: string }[];
     escrow: { address: string; wei: string };
     total_paid_wei: string;
   };
-  contracts: { registry: string; verifier: string; escrow: string };
 };
 
-// The one real agent run in the box. Replayed, and clearly labelled, with no bridge needed.
-export const REAL_RUN_ID = "live-a";
+// Agent A's recorded run on Sepolia. Replayed, and clearly labelled, with no bridge needed.
+export const REAL_RUN_ID = "real-a";
+
+export const SNAPSHOT_NOTE = `Snapshot of the Sepolia registry, ${formatDay(bakedChain.exported_at)}, block ${bakedChain.block}.`;
 
 export const bakedRun = (id: string) => bakedRuns.find((run) => run.id === id);
 export const entryById = (id: string) => bakedMemory.find((entry) => entry.entry_id === id);

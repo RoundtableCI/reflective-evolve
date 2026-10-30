@@ -4,9 +4,15 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { versionScores, type Diff, type RunState } from "@/lib/runState";
 import { parseUnifiedDiff, toSplitRows, type DiffLine } from "@/lib/unifiedDiff";
+import { stagger } from "./charts";
 import { rippleChange, useRippleIn } from "./Ripple";
+import { useEntrance } from "./ui";
 
 const SIGN = { add: "+", del: "-", context: " " };
+// Lines past this one wash in together, so a long diff does not keep the eye waiting.
+const LAST_STAGGERED_LINE = 40;
+
+const lineStagger = (i: number) => stagger(Math.min(i, LAST_STAGGERED_LINE));
 
 function Cells({ line, side }: { line?: DiffLine; side: "left" | "right" }) {
   if (!line) {
@@ -44,7 +50,7 @@ function SplitDiff({ diff }: { diff: Diff }) {
         {hunks.map((hunk) => (
           <FragmentRows key={hunk.header} header={hunk.header}>
             {toSplitRows(hunk.lines).map((row, i) => (
-              <tr key={i}>
+              <tr key={i} style={lineStagger(i)}>
                 <Cells line={row.left} side="left" />
                 <Cells line={row.right} side="right" />
               </tr>
@@ -83,7 +89,7 @@ function UnifiedDiff({ diff }: { diff: Diff }) {
             {hunk.lines.map((line, i) => {
               const className = line.kind === "context" ? "" : line.kind;
               return (
-                <tr key={i}>
+                <tr key={i} style={lineStagger(i)}>
                   <td className={`ln ${className}`}>{line.oldNumber}</td>
                   <td className={`ln ${className}`}>{line.newNumber}</td>
                   <td className={`sign ${className}`}>{SIGN[line.kind]}</td>
@@ -98,13 +104,35 @@ function UnifiedDiff({ diff }: { diff: Diff }) {
   );
 }
 
+// Its own component so the watchers start when the first diff arrives, which on a live run can be after the page.
+function DiffBody({ diff, split }: { diff: Diff; split: boolean }) {
+  const pane = useRippleIn<HTMLDivElement>(`${diff.to}-${split}`);
+  const changes = useRippleIn<HTMLElement>(diff.to);
+  const { ref, entrance } = useEntrance<HTMLDivElement>(0);
+
+  return (
+    <div ref={ref} className="diff-layout" data-entrance={entrance}>
+      <div ref={pane} className="diff-pane">{split ? <SplitDiff diff={diff} /> : <UnifiedDiff diff={diff} />}</div>
+      <aside ref={changes} className="changelog">
+        <h2 className="label">What changed</h2>
+        <ol>
+          {diff.changelog.map((item, i) => (
+            <li key={item} style={stagger(i)}>
+              <span>{String(i + 1).padStart(2, "0")}</span>
+              {item}
+            </li>
+          ))}
+        </ol>
+      </aside>
+    </div>
+  );
+}
+
 export function DiffViewer({ run }: { run: RunState }) {
   const [index, setIndex] = useState(0);
   const [split, setSplit] = useState(true);
   const totals = new Map(versionScores(run).map((v) => [v.version, v.total]));
   const diff = run.diffs[Math.min(index, run.diffs.length - 1)];
-  const pane = useRippleIn<HTMLDivElement>(`${diff?.to}-${split}`);
-  const changes = useRippleIn<HTMLElement>(diff?.to);
 
   return (
     <>
@@ -141,20 +169,7 @@ export function DiffViewer({ run }: { run: RunState }) {
         </div>
       </header>
       {diff ? (
-        <div className="diff-layout">
-          <div ref={pane} className="diff-pane">{split ? <SplitDiff diff={diff} /> : <UnifiedDiff diff={diff} />}</div>
-          <aside ref={changes} className="changelog">
-            <h2 className="label">What changed</h2>
-            <ol>
-              {diff.changelog.map((item, i) => (
-                <li key={item}>
-                  <span>{String(i + 1).padStart(2, "0")}</span>
-                  {item}
-                </li>
-              ))}
-            </ol>
-          </aside>
-        </div>
+        <DiffBody diff={diff} split={split} />
       ) : (
         <div className="grid justify-items-start gap-2 p-6">
           <p className="notice">The first diff appears when V2 has been scored.</p>

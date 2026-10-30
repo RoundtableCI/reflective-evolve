@@ -9,9 +9,9 @@ import { useRuns } from "@/lib/store";
 const REFRESH_MS = 30000;
 const BRIDGE = { on: "Bridge connected", connecting: "Bridge connecting", lost: "Bridge reconnecting", off: "Bridge off" };
 
-// Facts that hold on every screen. Anything it cannot read says it is sample data.
+// Facts that hold on every screen. Anything it cannot read falls back to the labelled snapshot.
 export function StatusStrip() {
-  const { live, lastEventAt } = useRuns();
+  const { live, lastEventAt, bridgeConfigured } = useRuns();
   const [chain, setChain] = useState<ChainSummary | null>(null);
 
   useEffect(() => {
@@ -40,12 +40,14 @@ export function StatusStrip() {
           {truncateHash(REGISTRY_ADDRESS)}
         </a>
       </li>
-      <li>
-        {BRIDGE[live]}
-        {live === "lost" && lastEventAt ? `, showing data as of ${new Date(lastEventAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}
-      </li>
-      <li>{chain ? `${chain.entries} entries` : `${bakedMemory.length} entries, sample`}</li>
-      <li>{chain ? `${formatEth(chain.paidWei)} paid` : `${formatEth(bakedChain.balances.total_paid_wei)} paid, sample`}</li>
+      {bridgeConfigured ? (
+        <li>
+          {BRIDGE[live]}
+          {live === "lost" && lastEventAt ? `, showing data as of ${new Date(lastEventAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}
+        </li>
+      ) : null}
+      <li>{chain ? `${chain.entries} entries` : `${bakedMemory.length} entries, snapshot`}</li>
+      <li>{chain ? `${formatEth(chain.paidWei)} paid` : `${formatEth(bakedChain.balances.total_paid_wei)} paid, snapshot`}</li>
     </ul>
   );
 }

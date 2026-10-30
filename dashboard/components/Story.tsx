@@ -32,7 +32,7 @@ interface Beat {
 const TAGLINE = "Self-improving AI agents. They prove they got better, and leave behind memory other agents can inherit.";
 
 const beatsFor = (facts: StoryFacts): Beat[] => [
-  { title: ["Reflections"], note: TAGLINE },
+  { title: ["AutoEvolve"], note: TAGLINE },
   {
     title: ["An agent writes V1."],
     note: "The generator solves a real coding task. First attempts usually break at the edges.",
@@ -59,8 +59,8 @@ const beatsFor = (facts: StoryFacts): Beat[] => [
   },
   {
     title: ["The next agent", "starts ahead."],
-    note: `Agent B inherits that memory. Median gain over ${facts.trials} trials of ${facts.task}: ${facts.offTotal} without it, ${facts.onTotal} with it.`,
-    datum: `+${facts.delta} ${facts.proven ? "proven" : "measured, not proven"}`,
+    note: `Agent B inherits that memory. Median paired trial of ${facts.task}: ${facts.offTotal} without it, ${facts.onTotal} with it.`,
+    datum: `+${facts.delta}, ${facts.proven ? "proven on Sepolia" : "measured, not proven"}`,
   },
 ];
 
@@ -81,9 +81,9 @@ const BOB_MS = 1700;
 // The sky trails the scroll by this much, so a wheel notch still reads as a slow change of light.
 const DAY_MS = 420;
 
-// The dot of the "i" in the wordmark is the moon. It lifts off over the first beat, then crosses
+// The moon starts inside the "o" of the wordmark. It lifts off over the first beat, then crosses
 // the sky and sets at dawn, and scrolling back retraces the same path to the letter.
-const MOON_WORD = "Reflections";
+const MOON_WORD = "AutoEvolve";
 const MOON_DOT_EM = 0.14;
 const MOON_GROWTH = 2.4;
 
@@ -156,7 +156,7 @@ function paintReflections(
   context.restore();
 }
 
-// Where the dot of the "i" sits with the headline at rest, read from the type so it fits any width.
+// The middle of the "o" with the headline at rest, read from the type so it fits any width.
 function findDot(title: HTMLElement) {
   const letter = title.querySelector<HTMLElement>("[data-dot]");
   const word = title.querySelector<HTMLElement>("[data-word]");
@@ -165,12 +165,12 @@ function findDot(title: HTMLElement) {
   const style = getComputedStyle(title);
   const size = parseFloat(style.fontSize);
   context.font = `400 ${style.fontSize} Redaction`;
-  const top = context.measureText("i").actualBoundingBoxAscent;
+  const top = context.measureText("o").actualBoundingBoxAscent;
   const risen = new DOMMatrixReadOnly(style.transform).m42;
   const rect = letter.getBoundingClientRect();
   const baseline = rect.top - risen + ascentOf(word, style.fontSize);
   const radius = (size * MOON_DOT_EM) / 2;
-  return { x: rect.left + rect.width / 2, y: baseline - top + radius, radius };
+  return { x: rect.left + rect.width / 2, y: baseline - top / 2, radius };
 }
 
 // While it is the dot, the moon floats with the letter under it.
@@ -188,13 +188,13 @@ function showDay(stage: HTMLElement | null, water: Water | null, ridges: PaintRi
   ridges?.(scene.sky[1], scene.sky[0]);
 }
 
-// The moon stands in for the dot, so the letter underneath it is a dotless i.
-function Dotless({ word }: { word: string }) {
-  const at = word.lastIndexOf("i");
+// The letter the moon rests in, marked so its position can be read from the page.
+function MoonLetter({ word }: { word: string }) {
+  const at = word.lastIndexOf("o");
   return (
     <>
       {word.slice(0, at)}
-      <span data-dot>ı</span>
+      <span data-dot>o</span>
       {word.slice(at + 1)}
     </>
   );
@@ -209,7 +209,7 @@ function Words({ lines }: { lines: string[] }) {
             <span key={`${word}-${w}`}>
               {w ? " " : ""}
               <span data-word>
-                {word === MOON_WORD ? <Dotless word={word} /> : word}
+                {word === MOON_WORD ? <MoonLetter word={word} /> : word}
               </span>
             </span>
           ))}
@@ -474,7 +474,7 @@ export function Story({ facts }: { facts: StoryFacts }) {
           <span className="scroll-hint label" aria-hidden="true">
             Scroll
           </span>
-          <FloodLink className="cta glass" href="/run/run-a-lru?play=1" onPointerMove={trackGlassLight}>
+          <FloodLink className="cta glass" href="/run/real-a?play=1" onPointerMove={trackGlassLight}>
             <Glyph name="play" />
             Watch a run
           </FloodLink>

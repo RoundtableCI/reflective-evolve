@@ -101,7 +101,7 @@
   position: absolute;
   z-index: -1;
   inset: -150px 0;
-  background: linear-gradient(180deg, transparent, rgb(122 47 69 / 0.3) 50%, transparent);
+  background: linear-gradient(180deg, transparent, rgb(122 47 69 / calc(0.3 * var(--field-glow))) 50%, transparent);
   pointer-events: none;
 }
 
@@ -152,7 +152,7 @@
   min-height: 124px;
   border: 1px solid var(--line-strong);
   border-bottom: 0;
-  background: linear-gradient(180deg, #241b33, var(--ink-800));
+  background: linear-gradient(180deg, #1a1325, var(--ink-800));
   box-shadow: inset 0 1px 0 var(--line-strong);
   transition: height var(--t-reveal) var(--ease-out), border-color var(--t-reveal) var(--ease-out);
   animation: var(--rise-in);
@@ -160,7 +160,7 @@
 
 .pillar[data-state="clear"] {
   border-color: var(--verified);
-  background: linear-gradient(180deg, #16302f, #0f1a1f);
+  background: linear-gradient(180deg, #102322, #0b1316);
 }
 
 .pillar[data-state="crack"] {
@@ -245,14 +245,14 @@
   height: 100%;
   padding: 7px 9px;
   border: 1px solid var(--line-strong);
-  background: linear-gradient(180deg, #241b33, var(--ink-800));
+  background: linear-gradient(180deg, #1a1325, var(--ink-800));
   text-align: left;
   color: var(--mist-100);
   transition: border-color var(--t-reveal) var(--ease-out), background-color var(--t-reveal) var(--ease-out);
 }
 
 .rn:hover {
-  background: #2c2240;
+  background: #20182e;
 }
 
 .rn[aria-pressed="true"] {
@@ -574,7 +574,7 @@ p.version-settle {
 
 .version-settle .rn[data-state="clear"] {
   border-color: var(--verified);
-  background: linear-gradient(180deg, #16262a, #0f1a1f);
+  background: linear-gradient(180deg, #101b1e, #0b1316);
 }
 
 .version-settle .rn[data-state="crack"] {

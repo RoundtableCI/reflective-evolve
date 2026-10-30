@@ -1,4 +1,4 @@
-# Reflections dashboard (Track D)
+# AutoEvolve dashboard (Track D)
 
 Next.js frontend for the architecture in [docs/01](../docs/01-ARCHITECTURE.md), built to the contract in [docs/02](../docs/02-INTERFACES.md). It renders only from the event stream and bridge reads, and never imports agent code.
 
@@ -9,27 +9,37 @@ npm install
 npm run dev          # http://localhost:3100
 ```
 
-Works with no backend. It ships with one recorded agent run and three sample runs, all of which replay on a timer.
+Works with no backend. It ships with the two real agent runs, which replay on a timer, and a snapshot of the Sepolia registry. With `.env.local` set, the On-chain screen reads Sepolia directly.
 
 | Command | Does |
 |---|---|
 | `npm test` | Reducer, score and diff tests |
 | `npm run typecheck` | TypeScript |
 | `npm run lint` | ESLint |
-| `node mock/generate.mjs` | Rebuilds `mock/baked.json` (needs Python on PATH) |
-| `node scripts/mock-bridge.mjs [events.jsonl ...]` | Local stand-in for the bridge on :8787. Pass `runs/<run_id>/events.jsonl` paths to replay real agent runs instead of a baked one |
+| `node scripts/export-registry.mjs` | Refreshes `shared/baked/registry.json` from Sepolia and IPFS. Read-only |
+| `node mock/generate.mjs` | Rebuilds `mock/baked.json` from the real runs and that snapshot |
+| `node scripts/mock-bridge.mjs [events.jsonl ...]` | Local stand-in for the bridge on :8787. Pass `runs/<run_id>/events.jsonl` paths to replay agent runs |
+
+## Deployment
+
+On Vercel, set the root directory to `dashboard`, and copy these from `.env.example`:
+
+- `NEXT_PUBLIC_REGISTRY_ADDRESS`
+- `NEXT_PUBLIC_SEPOLIA_RPC_URL`
+
+Leave `NEXT_PUBLIC_BRIDGE_URL` empty, so no **Connect live** button appears. Every `NEXT_PUBLIC_` value reaches the browser, so never put a keyed RPC URL there.
 
 ## Live mode
 
-Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_BRIDGE_URL`. A **Connect live** button then appears in the dock. Every `NEXT_PUBLIC_` value reaches the browser, so never put a keyed RPC URL there. An HTTPS deploy needs an HTTPS bridge.
+Set `NEXT_PUBLIC_BRIDGE_URL` in `.env.local`. A **Connect live** button then appears in the dock. An HTTPS deploy needs an HTTPS bridge.
 
 The stream must send unnamed `data:` lines. `EventSource.onmessage` silently misses events sent with an `event:` name.
 
-## Replacing the sample data
+## Data
 
-The Compare screen and the landing's last beat read the real result from `shared/baked/experiment.json` and `shared/baked/memory_seed.json`, so they are never sample data. They read "measured, not proven" until `proven.tx` is set.
+Everything bundled is real. The Compare screen and the landing's last beat read `shared/baked/experiment.json` and `shared/baked/memory_seed.json`. `mock/baked.json` holds the runs in `shared/baked/real-*.events.jsonl` and the registry snapshot, with each entry's critique read from IPFS.
 
-Everything else in `mock/` is synthetic and renders as `baked`, with no links on its hashes. To use a recorded run, add it to `baked.json` with `"provenance": "replay"`. It then renders as `replay`, and real hashes link out.
+To add a recorded run, add it to the `runs` list in `mock/generate.mjs`. Offline runs from a bridge carry `baked: true` and render as `baked`, with no links on their hashes.
 
 ## Where things are
 

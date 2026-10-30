@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { MemoryEntry } from "@/lib/baked";
 import type { Tier } from "@/lib/events";
-import { BarValue } from "./charts";
+import { BarValue, stagger } from "./charts";
 import { Glyph, TierBadge } from "./ui";
 
 // Top rung first, so trust reads as rising. Rules mirror _nextTier in MemoryRegistry.sol.
@@ -15,9 +15,12 @@ const RUNGS: { tier: Tier; rule: string }[] = [
 const isBad = (entry: MemoryEntry) => !entry.verified || entry.contradicted > entry.supported;
 
 const warning = (entry: MemoryEntry) => {
-  if (entry.kind === "regression") return "regression";
+  if (entry.kind === "regression") return "avoid";
   return entry.contradicted > entry.supported ? "contradicted" : "unverified";
 };
+
+// Only entries from the two recorded runs go unmarked.
+export const ORIGIN_LABEL = { run: null, rehearsal: "rehearsal", attestation: "A/B result" } as const;
 
 const reuse = ({ supported, contradicted }: MemoryEntry) => {
   const parts = [];
@@ -49,12 +52,15 @@ function EntryCard({
     >
       <span className="flex items-center justify-between gap-2">
         <span className="label">{entry.task_signature}</span>
-        {bad ? (
-          <span className="badge" data-tone="regression">
-            <Glyph name="crack" size={12} />
-            {warning(entry)}
-          </span>
-        ) : null}
+        <span className="flex items-center gap-2">
+          {ORIGIN_LABEL[entry.origin] ? <span className="notice">{ORIGIN_LABEL[entry.origin]}</span> : null}
+          {bad ? (
+            <span className="badge" data-tone="regression">
+              <Glyph name="crack" size={12} />
+              {warning(entry)}
+            </span>
+          ) : null}
+        </span>
       </span>
       <span className="ladder-summary">{entry.fix_summary}</span>
       {link ? <span className="ladder-link">{link}</span> : null}
@@ -90,12 +96,14 @@ export function MemoryLadder({
 
   return (
     <div className="ladder">
-      {RUNGS.map(({ tier, rule }) => {
+      {RUNGS.map(({ tier, rule }, r) => {
         const rung = entries
           .filter((entry) => entry.tier === tier)
           .sort((a, b) => Number(isBad(a)) - Number(isBad(b)) || b.confidence - a.confidence);
+        // Builds from the bottom rung, so the entrance climbs the way trust does.
+        const climb = (RUNGS.length - 1 - r) * 2;
         return (
-          <section className="ladder-rung" key={tier} aria-label={`${tier}, ${rung.length} entries`}>
+          <section className="ladder-rung" key={tier} style={stagger(climb)} aria-label={`${tier}, ${rung.length} entries`}>
             <div>
               <h2 className="ladder-tier">
                 <TierBadge tier={tier} />
@@ -105,8 +113,8 @@ export function MemoryLadder({
             </div>
             {rung.length ? (
               <ul className="ladder-cards">
-                {rung.map((entry) => (
-                  <li key={entry.entry_id}>
+                {rung.map((entry, i) => (
+                  <li key={entry.entry_id} style={stagger(climb + i)}>
                     <EntryCard
                       entry={entry}
                       link={links.get(entry.entry_id) ?? null}

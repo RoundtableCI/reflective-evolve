@@ -30,29 +30,40 @@ describe("scores", () => {
 });
 
 describe("applyEvent", () => {
-  it("rebuilds a full improving run from the stream", () => {
-    const run = replay("run-a-lru");
+  it("rebuilds the real Agent B run, including a V2 that scored 0", () => {
+    const run = replay("real-b");
     expect(run.phase).toBe("finished");
-    expect(versionScores(run).map((v) => v.total)).toEqual([5725, 7880, 9010]);
-    expect(run.proofs).toHaveLength(2);
+    expect(versionScores(run).map((v) => v.total)).toEqual([9685, 0, 10000]);
+    expect(isRegressed(run, "V2")).toBe(true);
+    expect(run.proofs).toHaveLength(1);
     expect(run.proofs.every((p) => p.step === 5 && p.cid && p.tx)).toBe(true);
     expect(isVerified(run, "V3")).toBe(true);
-    expect(run.totalGain).toBe(3285);
+    expect(run.totalGain).toBe(315);
   });
 
   it("records a regression, keeps the last good version and pays nothing", () => {
-    const run = replay("run-b-ttl-on");
+    const run = replay("real-a");
+    expect(versionScores(run).map((v) => v.total)).toEqual([9400, 9850, 9640]);
     expect(run.finalVersion).toBe("V2");
     expect(isRegressed(run, "V3")).toBe(true);
     expect(isVerified(run, "V3")).toBe(false);
     expect(run.proofs.map((p) => p.to)).toEqual(["V2"]);
   });
 
+  it("links a recorded CID that has no gateway URL, and keeps the regression's tx", () => {
+    const run = replay("real-a");
+    const [v2, v3] = versionEntries(run);
+    expect(v2.gatewayUrl).toBe(`https://gateway.pinata.cloud/ipfs/${v2.cid}`);
+    expect(v3.gatewayUrl).toBe(`https://gateway.pinata.cloud/ipfs/${v3.cid}`);
+    expect(v3.etherscanUrl).toContain(v3.tx);
+  });
+
   it("synthesises the retrieve node and hangs the first version from it", () => {
-    const run = replay("run-b-ttl-on");
+    const run = replay("real-b");
     expect(run.order[0]).toBe("retrieve");
-    expect(run.nodes["generate-V1"].parentId).toBe("retrieve");
-    expect(run.memory).toHaveLength(4);
+    expect(run.nodes.n1.parentId).toBe("retrieve");
+    expect(run.memory).toHaveLength(8);
+    expect(run.memory.filter((entry) => entry.kind === "regression")).toHaveLength(1);
   });
 
   it("marks a reverted tx as failed and links proofs by entry", () => {
@@ -93,18 +104,34 @@ describe("format", () => {
   });
 });
 
-describe("recorded offline run", () => {
-  it("keeps its real scores but is never shown as verified", () => {
-    const run = replay("live-a");
-    expect(run.baked).toBe(true);
-    expect(versionScores(run).map((v) => v.total)).toEqual([9250, 10000]);
-    expect(isVerified(run, "V2")).toBe(false);
+describe("bundled data", () => {
+  it("holds only real runs, with real findings and the live critic", () => {
+    expect(baked.runs.map((run) => run.id)).toEqual(["real-a", "real-b"]);
+    for (const run of baked.runs) {
+      expect(run.provenance).toBe("replay");
+      expect(run.models.critic).toBe("deepseek-ai/DeepSeek-R1-0528");
+      expect(Object.keys(run.findings)).toContain("V1");
+      expect(replay(run.id).baked).toBe(false);
+    }
+  });
+
+  it("labels every registry entry by where it came from", () => {
+    const count = (origin: string) => baked.memory.filter((entry) => entry.origin === origin).length;
+    expect([count("run"), count("rehearsal"), count("attestation")]).toEqual([4, 6, 2]);
+    expect(baked.memory.filter((entry) => entry.kind === "regression" && entry.origin === "run")).toHaveLength(2);
+  });
+
+  it("agrees with the chain log it was exported with", () => {
+    const paid = baked.chain.log.filter((row) => row.event === "RewardPaid");
+    expect(baked.chain.log.filter((row) => row.event === "ImprovementRecorded")).toHaveLength(baked.memory.length);
+    expect(paid.reduce((sum, row) => sum + BigInt(row.amount_wei as string), 0n)).toBe(BigInt(baked.chain.balances.total_paid_wei));
+    expect(baked.chain.log.every((row) => row.ts > 0 && row.tx.startsWith("0x"))).toBe(true);
   });
 });
 
-// A run recorded by the agent itself. Unlike mock/, its critique, prove and pin nodes hang off the
+// A run recorded by the agent itself, offline. Its critique, prove and pin nodes hang off the
 // tree the way agent/loop.py really emits them, including a regression that branches from V1.
-const recorded = readFileSync(new URL("../../shared/sample_events.jsonl", import.meta.url), "utf8")
+const recorded =readFileSync(new URL("../../shared/sample_events.jsonl", import.meta.url), "utf8")
   .trim()
   .split("\n")
   .map((line) => JSON.parse(line) as RunEvent);
@@ -128,7 +155,7 @@ describe("the agent's real stream", () => {
 
   it("labels offline runs as baked", () => {
     expect(recordedRun().baked).toBe(true);
-    expect(replay("run-a-lru").baked).toBe(false);
+    expect(replay("real-a").baked).toBe(false);
   });
 
   it("survives the bridge resending its history", () => {
@@ -196,7 +223,7 @@ describe("version columns", () => {
   });
 
   it("marks the version the run kept", () => {
-    const run = replay("run-b-ttl-on");
+    const run = replay("real-a");
     expect(columnsFor(run).filter((column) => column.final).map((column) => column.version)).toEqual([run.finalVersion]);
   });
 });

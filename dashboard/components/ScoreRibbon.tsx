@@ -2,7 +2,7 @@
 
 import { AXES, WEIGHTS } from "@/lib/format";
 import { isRegressed, isVerified, versionScores, type RunState, type VersionScore } from "@/lib/runState";
-import { WhyScore } from "./charts";
+import { WhyScore, stagger } from "./charts";
 import { CountUp, Develop, Glyph } from "./ui";
 
 const VERSION_COLOR = ["var(--v1)", "var(--v2)", "var(--v3)"];
@@ -24,10 +24,10 @@ export function ScoreRibbon({ run }: { run: RunState }) {
         <span className="notice">Memory {run.memoryEnabled ? "on" : "off"}</span>
       </div>
       {AXES.map((axis, a) => (
-        <div className="axis" key={axis}>
+        <div className="axis" key={axis} style={stagger(a)}>
           <div className="axis-head">
             <span className="label">{axis}</span>
-            <span className="axis-value">{latest ? latest.scores[a] : "-"}</span>
+            <span className="axis-value">{latest ? <CountUp value={latest.scores[a]} from={0} /> : "-"}</span>
           </div>
           <div className="rail" title={`Weight ${WEIGHTS[a]}`}>
             {versions.map((v, i) => (
@@ -40,7 +40,7 @@ export function ScoreRibbon({ run }: { run: RunState }) {
         {latest ? (
           <WhyScore scores={latest.scores} align="right">
             <Develop proven={verified} className="display total-num">
-              <CountUp value={latest.total} />
+              <CountUp value={latest.total} from={0} />
             </Develop>
           </WhyScore>
         ) : (
@@ -51,7 +51,7 @@ export function ScoreRibbon({ run }: { run: RunState }) {
         <div>
           {gain > 0 ? (
             <div className="gain" style={verified ? { color: "var(--verified)" } : undefined}>
-              {verified ? <Glyph name="tick" size={12} /> : null} +<CountUp value={gain} />
+              {verified ? <Glyph name="tick" size={12} /> : null} +<CountUp value={gain} from={0} />
             </div>
           ) : null}
         </div>

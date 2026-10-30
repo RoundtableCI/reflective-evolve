@@ -4,9 +4,9 @@ import { FloodLink } from "./Flood";
 import { Glyph } from "./ui";
 
 const LINKS = [
-  { href: "/run/run-a-lru", label: "Run" },
-  { href: "/run/run-a-lru/diff", label: "Changes" },
-  { href: "/run/run-a-lru/proof", label: "Proof" },
+  { href: "/run/real-a", label: "Run" },
+  { href: "/run/real-a/diff", label: "Changes" },
+  { href: "/run/real-a/proof", label: "Proof" },
   { href: "/memory", label: "Memory" },
   { href: "/experiment", label: "Compare" },
   { href: "/chain", label: "On-chain" },
@@ -29,7 +29,7 @@ export function GlassNav() {
           {link.label}
         </FloodLink>
       ))}
-      <a className="glass" href="https://github.com/Morizz00/reflections" target="_blank" rel="noreferrer">
+      <a className="glass" href="https://github.com/Morizz00/HFT26-TEAM-42" target="_blank" rel="noreferrer">
         Source
         <Glyph name="external" size={11} />
       </a>

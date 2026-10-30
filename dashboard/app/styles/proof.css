@@ -8,36 +8,11 @@
   --pop: cubic-bezier(0.3, 1.45, 0.5, 1);
 }
 
-@keyframes proof-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-
-@keyframes proof-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes climb-grow {
-  from {
-    transform: scaleY(0);
-  }
-}
-
 /* Carries the total up the column while it counts. */
 @keyframes climb-lift {
   from {
     bottom: 0;
     opacity: 0;
-  }
-}
-
-@keyframes rail-fill {
-  from {
-    transform: scaleX(0);
   }
 }
 
@@ -62,12 +37,8 @@
 
 /* ------------------------------------------------------------ On open */
 
-.proof-page .page-head > div {
-  animation: proof-rise var(--t-reveal) var(--ease-out) backwards;
-}
-
 .proof-page .climb figcaption {
-  animation: proof-fade var(--t-reveal) var(--ease-out) backwards;
+  animation: enter-fade var(--t-reveal) var(--ease-out) backwards;
 }
 
 .proof-page .climb-step {
@@ -91,11 +62,11 @@
 }
 
 .proof-page .climb-value span {
-  animation: proof-fade var(--t-base) ease-out calc(var(--climb-delay) + 480ms) backwards;
+  animation: enter-fade var(--t-base) ease-out calc(var(--climb-delay) + 480ms) backwards;
 }
 
 .proof-page .climb-step > .label {
-  animation: proof-fade var(--t-base) ease-out var(--climb-delay) backwards;
+  animation: enter-fade var(--t-base) ease-out var(--climb-delay) backwards;
 }
 
 /* ------------------------------------------------------------ On scroll */
@@ -106,15 +77,15 @@
 
 .proof-page .sheet[data-seen="true"],
 .proof-page .limits-panel[data-seen="true"] {
-  animation: proof-rise var(--t-reveal) var(--ease-out) backwards;
+  animation: enter-rise var(--t-reveal) var(--ease-out) backwards;
 }
 
 .proof-page .sheet[data-seen="true"] .sheet-gain {
-  animation: proof-fade var(--t-base) ease-out 160ms backwards;
+  animation: enter-fade var(--t-base) ease-out 160ms backwards;
 }
 
 .proof-page .sheet-axes[data-seen="true"] {
-  animation: proof-fade var(--t-base) ease-out backwards;
+  animation: enter-fade var(--t-base) ease-out backwards;
 }
 
 .proof-page .sheet-axes[data-seen="true"] .shift li {
@@ -146,7 +117,7 @@
 }
 
 .proof-page .stepper[data-seen="true"] .stop-text {
-  animation: proof-fade var(--t-base) ease-out var(--stop-delay) backwards;
+  animation: enter-fade var(--t-base) ease-out var(--stop-delay) backwards;
 }
 
 .proof-page .stepper[data-seen="true"] li::after {
@@ -155,21 +126,12 @@
 }
 
 .proof-page .limits-panel[data-seen="true"] .limits li {
-  animation: proof-rise var(--t-reveal) var(--ease-out) calc(120ms + var(--i) * 90ms) backwards;
+  animation: enter-rise var(--t-reveal) var(--ease-out) calc(120ms + var(--i) * 90ms) backwards;
 }
 
 @media (max-width: 1023px) {
   .proof-page .stepper[data-seen="true"] li::after {
     transform-origin: top;
     animation-name: line-draw-down;
-  }
-}
-
-/* The global rule shortens durations but not delays, which would leave things blank for a moment. */
-@media (prefers-reduced-motion: reduce) {
-  .proof-page,
-  .proof-page *,
-  .proof-page *::after {
-    animation-delay: 0s !important;
   }
 }

@@ -23,6 +23,7 @@
   --kind-reward: #bf8a22;
   --kind-reuse: #db5fb0;
   --field-peak: #7a2f45;
+  --field-glow: 1;
   --line: rgb(255 255 255 / 0.1);
   --line-strong: rgb(255 255 255 / 0.28);
 
@@ -152,7 +153,14 @@ button {
 /* The same dusk horizon as the landing page, kept dark so text on it keeps its contrast. */
 .field {
   background:
-    linear-gradient(180deg, transparent 0%, rgb(122 47 69 / 0.14) 46%, rgb(122 47 69 / 0.3) 50%, rgb(122 47 69 / 0.1) 54%, transparent 78%),
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      rgb(122 47 69 / calc(0.14 * var(--field-glow))) 46%,
+      rgb(122 47 69 / calc(0.3 * var(--field-glow))) 50%,
+      rgb(122 47 69 / calc(0.1 * var(--field-glow))) 54%,
+      transparent 78%
+    ),
     var(--ink-950);
 }
 
@@ -496,7 +504,13 @@ button {
 
 /* ------------------------------------------------------------ App shell */
 
+/* The dashboard sits darker than the landing sky, on the same hues. Text contrast only goes up. */
 .app {
+  --ink-950: #090711;
+  --ink-900: #0e0b17;
+  --ink-800: #14101e;
+  --glass-tint: 14 11 23;
+  --field-glow: 0.72;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 48px 24px minmax(0, 1fr);
@@ -601,6 +615,80 @@ button {
   border-radius: 9px;
 }
 
+.replay {
+  position: relative;
+}
+
+.replay-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 30;
+  width: min(340px, calc(100vw - 24px));
+  padding-top: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--ink-800);
+  overflow: hidden;
+  animation: enter-rise var(--t-base) var(--ease-out);
+}
+
+.replay-panel .label {
+  padding: 0 14px 8px;
+}
+
+.replay-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.replay-run {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+
+.replay-run:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+
+.replay-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 500;
+}
+
+.replay-score {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--mist-300);
+}
+
+.replay-score b {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  color: var(--verified);
+}
+
+.replay-score .notice {
+  margin-left: auto;
+}
+
 .select {
   height: 28px;
   max-width: 220px;
@@ -651,21 +739,21 @@ button {
   color: var(--mist-300);
 }
 
-/* The moon from the landing page, as the dot of the i in the logo. */
-.moon-i {
+/* The moon from the landing page, resting in the o of the logo. */
+.moon-o {
   position: relative;
 }
 
-.moon-i::before {
+.moon-o::before {
   content: "";
   position: absolute;
   left: 50%;
-  top: 0.2em;
-  width: 0.2em;
-  height: 0.2em;
+  top: 0.68em;
+  width: 0.16em;
+  height: 0.16em;
   border-radius: 50%;
   background: #f7f1e2;
-  translate: -50% 0;
+  translate: -50% -50%;
 }
 
 .sample-note {
@@ -1471,7 +1559,7 @@ button {
 }
 
 .ladder-card:hover {
-  background: #251d36;
+  background: #1b1527;
 }
 
 .ladder-card[aria-pressed="true"] {
@@ -2083,6 +2171,11 @@ button {
 
   .select {
     max-width: 150px;
+  }
+
+  .replay-panel {
+    left: auto;
+    right: 0;
   }
 
   .page-head {

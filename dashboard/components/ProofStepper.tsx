@@ -1,14 +1,12 @@
 "use client";
 
-import { useInView } from "framer-motion";
 import Link from "next/link";
-import { useRef } from "react";
 import { VERIFIER_ADDRESS, etherscanAddress, etherscanTx } from "@/lib/chain";
 import { formatEth, formatSeconds } from "@/lib/format";
 import { PROOF_STEPS, versionScores, type Proof, type Regression, type RunState } from "@/lib/runState";
 import { useRuns } from "@/lib/store";
 import { ScoreClimb, ScoreShift, stagger, type ClimbStep } from "./charts";
-import { Develop, Glyph, HashChip, OFFLINE_NOTE, SampleNote, StatusBadge, TierBadge, type GlyphName } from "./ui";
+import { Develop, Glyph, HashChip, OFFLINE_NOTE, SampleNote, StatusBadge, TierBadge, useSeen, type GlyphName } from "./ui";
 
 const STATIONS: Record<(typeof PROOF_STEPS)[number], { glyph: GlyphName; text: string }> = {
   Proving: { glyph: "hourglass", text: "The maths is worked out" },
@@ -18,13 +16,6 @@ const STATIONS: Record<(typeof PROOF_STEPS)[number], { glyph: GlyphName; text: s
   "Verified on-chain": { glyph: "shield", text: "The contract checks it" },
   "Reward paid": { glyph: "eth", text: "ETH goes to the agent" },
 };
-
-// Stays true once enough of the element is on screen, so its entrance plays one time.
-function useSeen<T extends HTMLElement>(amount = 0.2) {
-  const ref = useRef<T>(null);
-  const seen = useInView(ref, { once: true, amount });
-  return { ref, seen };
-}
 
 // Its own component so the watcher starts when the panel mounts, which on a live run can be after the sheet.
 function SheetAxes({ label, from, to }: { label: string; from: readonly number[]; to: readonly number[] }) {
@@ -129,6 +120,7 @@ function RegressionSheet({ regression, run }: { regression: Regression; run: Run
   const scores = new Map(versionScores(run).map((v) => [v.version, v]));
   const before = scores.get(regression.from);
   const after = scores.get(regression.to);
+  const { cid, gatewayUrl, tx, etherscanUrl } = run.records[regression.entryId] ?? {};
   const { ref, seen } = useSeen<HTMLElement>();
   return (
     <article ref={ref} className="sheet crack crack-sheet" data-seen={seen} aria-label={`Regression at ${regression.to}`}>
@@ -144,6 +136,10 @@ function RegressionSheet({ regression, run }: { regression: Regression; run: Run
           {regression.to} scored lower than {regression.from}, so {regression.from} was kept. Saved as an Avoid entry. No reward was requested.
         </p>
         <p className="notice mt-2">{regression.reason}</p>
+        <div className="stop-facts mt-2">
+          {cid ? <HashChip value={cid} href={gatewayUrl} /> : null}
+          {tx ? <HashChip value={tx} href={etherscanUrl || etherscanTx(tx)} /> : null}
+        </div>
       </div>
       {before && after ? <SheetAxes label="Where the points went" from={before.scores} to={after.scores} /> : null}
     </article>

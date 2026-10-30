@@ -15,8 +15,8 @@ import { Ripple } from "@/components/Ripple";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Reflections",
-  description: "An AutoEvolve protocol. Self-improving agents you don't have to trust. They prove they improved, and they leave behind memory other agents can inherit.",
+  title: "AutoEvolve",
+  description: "Self-improving agents you don't have to trust. They prove they improved, and they leave behind memory other agents can inherit.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

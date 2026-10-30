@@ -4,6 +4,7 @@ import { useState } from "react";
 import { entryById } from "@/lib/baked";
 import type { InheritedEntry } from "@/lib/events";
 import type { RunState } from "@/lib/runState";
+import { stagger } from "./charts";
 import { rippleChange } from "./Ripple";
 import { TierBadge } from "./ui";
 
@@ -11,11 +12,18 @@ import { TierBadge } from "./ui";
 const isAvoid = (entry: InheritedEntry) =>
   (entry.kind ?? entryById(entry.entry_id)?.kind) === "regression" || /^avoid/i.test(entry.summary);
 
-function Item({ entry }: { entry: InheritedEntry }) {
+function Item({ entry, position }: { entry: InheritedEntry; position: number }) {
   const [open, setOpen] = useState(false);
   const hypothesis = entryById(entry.entry_id)?.hypothesis;
   return (
-    <button type="button" className="mem-item" aria-expanded={open} onClick={() => rippleChange(() => setOpen(!open))} title={hypothesis ?? entry.summary}>
+    <button
+      type="button"
+      className="mem-item"
+      style={stagger(position)}
+      aria-expanded={open}
+      onClick={() => rippleChange(() => setOpen(!open))}
+      title={hypothesis ?? entry.summary}
+    >
       <span className="mem-item-top">
         <TierBadge tier={entry.tier} />
         <span className="notice">{entry.confidence.toFixed(2)}</span>
@@ -42,13 +50,17 @@ export function MemoryPanel({ run }: { run: RunState }) {
         <h2 className="label">
           Lessons <span>{lessons.length}</span>
         </h2>
-        {lessons.length ? lessons.map((entry) => <Item key={entry.entry_id} entry={entry} />) : <p className="notice">No entries match this task yet.</p>}
+        {lessons.length ? lessons.map((entry, i) => <Item key={entry.entry_id} entry={entry} position={i} />) : <p className="notice">No entries match this task yet.</p>}
       </section>
       <section className="side-section">
         <h2 className="label">
           Avoid <span>{avoid.length}</span>
         </h2>
-        {avoid.length ? avoid.map((entry) => <Item key={entry.entry_id} entry={entry} />) : <p className="notice">No failures on record for this task.</p>}
+        {avoid.length ? (
+          avoid.map((entry, i) => <Item key={entry.entry_id} entry={entry} position={lessons.length + i} />)
+        ) : (
+          <p className="notice">No failures on record for this task.</p>
+        )}
       </section>
     </aside>
   );

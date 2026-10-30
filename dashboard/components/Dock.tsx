@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { REAL_RUN_ID, bakedRun } from "@/lib/baked";
+import { bakedRun } from "@/lib/baked";
 import { useRuns } from "@/lib/store";
 import { trackGlassLight } from "./GlassNav";
-import { rippleChange } from "./Ripple";
-import { Glyph, LiveBadge } from "./ui";
+import { ReplayMenu } from "./ReplayMenu";
+import { LiveBadge } from "./ui";
 
 export function Dock() {
   const pathname = usePathname();
   const router = useRouter();
-  const { activeRunId, runIds, runs, liveRuns, sourceOf, playback, bridgeConfigured, live, connectLive, disconnectLive, restart } = useRuns();
+  const { activeRunId, runIds, runs, liveRuns, sourceOf, playback, bridgeConfigured, live, connectLive, disconnectLive } = useRuns();
   const base = `/run/${activeRunId}`;
   const tabs = [
     { href: base, label: "Run", match: (p: string) => /^\/run\/[^/]+$/.test(p) },
@@ -40,13 +40,13 @@ export function Dock() {
   }, [followNewest, newest]);
 
   // Compare reads the recorded experiment, whatever the bridge is doing.
-  const source = pathname === "/experiment" ? "recorded" : onRunScreen ? sourceOf(activeRunId) : live === "on" ? "live" : "baked";
+  const source = pathname === "/experiment" ? "recorded" : onRunScreen ? sourceOf(activeRunId) : live === "on" ? "live" : "recorded";
   const replaying = onRunScreen && playback.runId === activeRunId && playback.playing;
 
   return (
     <header className="dock frost">
-      <Link href="/" className="wordmark" aria-label="Reflections">
-        Reflect<span className="moon-i">ı</span>ons
+      <Link href="/" className="wordmark" aria-label="AutoEvolve">
+        AutoEv<span className="moon-o">o</span>lve
       </Link>
       <div className="dock-tools">
         <label>
@@ -59,17 +59,7 @@ export function Dock() {
             ))}
           </select>
         </label>
-        <button
-          type="button"
-          className="toggle inline-flex items-center gap-1.5"
-          onClick={() => {
-            rippleChange(() => restart(REAL_RUN_ID));
-            router.push(`/run/${REAL_RUN_ID}`);
-          }}
-        >
-          <Glyph name="play" size={11} />
-          Play real run
-        </button>
+        <ReplayMenu />
         {bridgeConfigured ? (
           <button
             type="button"

@@ -1,3 +1,4 @@
+import "@/app/styles/entrance.css";
 import { Dock } from "@/components/Dock";
 import { StatusStrip } from "@/components/StatusStrip";
 import { Toasts } from "@/components/Toasts";
