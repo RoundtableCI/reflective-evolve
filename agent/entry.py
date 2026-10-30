@@ -64,6 +64,7 @@ def build_entry(
     system_prompt,
     models,
     test_suite_hash,
+    embedding=None,
 ):
     if zk.available():
         hash_old, hash_new, flags = zk.score_hash(scores_old), zk.score_hash(scores_new), {}
@@ -92,7 +93,7 @@ def build_entry(
         "system_prompt_hash": keccak_hex(system_prompt.encode("utf-8")),
         "models": {**models, "temperature": 0},
         "harness": {"image_digest": None, "test_suite_hash": test_suite_hash},
-        "embedding": None,
+        "embedding": embedding,
         "supersedes": None,
         "parent_cid": None,
         "created_at": int(time.time()),

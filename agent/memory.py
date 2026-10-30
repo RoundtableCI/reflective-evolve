@@ -51,11 +51,12 @@ def for_prompt(entry_id, cid, tier, confidence, entry):
 
 
 def retrieve_bridge(signature, get_json):
-    """Agent A reads ranked entries through the bridge."""
+    """Agent A reads ranked entries through the bridge. Hand-written seed entries never reach a prompt."""
     ranked = get_json(f"/memory?task={signature}&k={TOP_K}")
     return [
         for_prompt(item["entry_id"], item["cid"], item["tier"], item["confidence"], item["entry"])
         for item in ranked
+        if not item["entry"].get("seed")
     ]
 
 
@@ -75,9 +76,10 @@ def retrieve_chain(signature, rpc_url, registry_address, get_json):
             cid, tier, supported, contradicted = row[2], row[6], row[7], row[8]
             evidence = supported + contradicted
             confidence = supported / evidence if evidence else 0.5
-            found.append(
-                for_prompt("0x" + bytes(entry_id).hex(), cid, TIERS[tier], confidence, get_json(f"/entry/{cid}"))
-            )
+            entry = get_json(f"/entry/{cid}")
+            if entry.get("seed"):
+                continue
+            found.append(for_prompt("0x" + bytes(entry_id).hex(), cid, TIERS[tier], confidence, entry))
     found.sort(key=lambda item: (TIERS.index(item["tier"]), item["confidence"]), reverse=True)
     return found[:TOP_K]
 

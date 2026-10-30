@@ -1,0 +1,64 @@
+from pathlib import Path
+
+from agent import embed, experiment, memory
+
+CORRECT = (Path(__file__).parent.parent / "fixtures" / "ttl_cache_correct.py").read_text(encoding="utf-8")
+BROKEN = "class TTLCache:\n    pass\n"
+LESSON = {"entry_id": "0x1", "kind": "improvement", "tier": "Candidate", "summary": "reject bad capacity"}
+
+
+class FakeLLM:
+    def __init__(self):
+        self.prompts = []
+
+    def complete(self, role, system, user):
+        if role == "critic":
+            return '{"findings": [], "quality_score": 50}'
+        self.prompts.append(user)
+        code = CORRECT if "reject bad capacity" in user else BROKEN
+        return f"```python\n{code}```"
+
+
+def test_memory_reaches_only_the_on_arm():
+    llm = FakeLLM()
+    result = experiment.run(llm, "ttl-cache", [LESSON], trials=1)
+    assert "reject bad capacity" not in llm.prompts[0]
+    assert "reject bad capacity" in llm.prompts[1]
+    assert result["on"]["mean_total"] > result["off"]["mean_total"]
+    assert result["inherited"] == ["0x1"]
+
+
+def test_result_is_unproven_until_a_real_tx_exists():
+    result = experiment.run(FakeLLM(), "ttl-cache", [LESSON], trials=1)
+    assert result["proven"]["tx"] is None and result["proven"]["block"] is None
+
+
+def test_median_pair_is_not_the_best_trial():
+    off = experiment.arm([[0, 0, 0, 0]] * 3)
+    on = experiment.arm([[10, 0, 0, 0], [50, 0, 0, 0], [100, 0, 0, 0]])
+    pair = experiment.median_pair(off, on)
+    assert pair["trial"] == 2 and pair["delta"] == 2000
+
+
+def test_seed_entries_never_reach_a_prompt():
+    seed = {"task_signature": "lru-cache", "kind": "improvement", "changelog": ["hand written"], "seed": True}
+    real = {"task_signature": "lru-cache", "kind": "improvement", "changelog": ["learned"], "failure_pattern": "x"}
+    ranked = [
+        {"entry_id": "0x1", "cid": "a", "tier": "Trusted", "confidence": 1.0, "entry": seed},
+        {"entry_id": "0x2", "cid": "b", "tier": "Candidate", "confidence": 0.5, "entry": real},
+    ]
+    kept = memory.retrieve_bridge("ttl-cache", lambda path: ranked)
+    assert [item["entry_id"] for item in kept] == ["0x2"]
+
+
+def test_missing_embedding_model_is_not_fatal(monkeypatch):
+    monkeypatch.setattr(embed.importlib.util, "find_spec", lambda name: None)
+    assert embed.embed("text") is None
+
+
+def test_cli_parses_every_command():
+    from agent import cli
+
+    assert cli.parse_args(["experiment"]).task == "ttl-cache"
+    assert cli.parse_args(["run", "--task", "lru-cache", "--agent", "A", "--no-chain"]).no_chain
+    assert cli.parse_args(["seed-memory", "--run-id", "x"]).run_id == "x"
