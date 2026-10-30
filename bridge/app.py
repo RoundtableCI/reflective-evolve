@@ -38,7 +38,7 @@ def create_app(offline=None, store=None, chain=None):
     app.state.hub = hub
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000").split(","),
+        allow_origins=os.environ.get("ALLOWED_ORIGINS", "http://localhost:3100").split(","),
         allow_methods=["GET"],
         allow_headers=["*"],
     )

@@ -1,17 +1,30 @@
 """A/B test of inherited memory: Agent B's V1 on a sibling task, with and without it."""
 import statistics
+from collections import Counter
 from pathlib import Path
 
 from agent import harness, loop, memory
 
-OUTPUT = Path(__file__).parent.parent / "shared" / "baked" / "experiment.json"
+BAKED = Path(__file__).parent.parent / "shared" / "baked"
+OUTPUT = BAKED / "experiment.json"
+CODE_DIR = BAKED / "experiment_code"
 
 
 def score_v1(llm, spec, prompt, signature):
     code = loop.extract_code(llm.complete("generator", loop.SYSTEM_PROMPT, prompt))
     result = harness.score(code, signature)
     quality = loop.critique_code(llm, spec, code, result)["quality_score"]
-    return result.scores[:3] + [quality]
+    return result.scores[:3] + [quality], result.failed_tests, code
+
+
+def run_arm(llm, spec, prompt, signature, trials, label):
+    outcomes = [score_v1(llm, spec, prompt, signature) for _ in range(trials)]
+    CODE_DIR.mkdir(exist_ok=True)
+    for number, (_, _, code) in enumerate(outcomes, start=1):
+        (CODE_DIR / f"{label}-{number}.py").write_text(code, encoding="utf-8")
+    result = arm([vector for vector, _, _ in outcomes])
+    result["test_failures"] = dict(Counter(name for _, failed, _ in outcomes for name in failed))
+    return result
 
 
 def arm(vectors):
@@ -46,8 +59,8 @@ def run(llm, signature, inherited, trials):
     task_dir, _ = harness.load_task(signature)
     spec = (task_dir / "spec.md").read_text(encoding="utf-8")
     with_memory = spec + memory.prompt_block(inherited)
-    off = arm([score_v1(llm, spec, spec, signature) for _ in range(trials)])
-    on = arm([score_v1(llm, spec, with_memory, signature) for _ in range(trials)])
+    off = run_arm(llm, spec, spec, signature, trials, "off")
+    on = run_arm(llm, spec, with_memory, signature, trials, "on")
     return {
         "task_signature": signature,
         "trials": trials,

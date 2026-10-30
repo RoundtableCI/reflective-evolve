@@ -133,13 +133,13 @@ Every event: `{ "ts": <ms>, "run_id": "...", "agent_id": "...", "type": "...", "
 | type | data |
 |---|---|
 | `run.started` | `{task_signature, memory_enabled}` |
-| `memory.retrieved` | `{entries:[{entry_id,cid,tier,confidence,summary}], token_budget}` |
+| `memory.retrieved` | `{entries:[{entry_id,cid,kind,tier,confidence,summary}], token_budget}` |
 | `node.created` | `{node_id, parent_id, role:"generate|critique|revise|score|prove|pin|submit", version, label}` |
 | `node.updated` | `{node_id, status:"running|done|failed", scores?, total?, duration_ms?}` |
 | `diff.ready` | `{from, to, unified_diff, changelog}` |
 | `proof.started` / `proof.done` | `{from,to}` / `{from,to,proof_hash,proving_ms,verified_locally}` |
 | `ipfs.pinned` | `{entry_id, cid, gateway_url}` |
-| `chain.tx` | `{entry_id, tx, status:"pending|confirmed|reverted", block?, etherscan_url}` |
+| `chain.tx` | `{entry_id, tx, status:"pending|confirmed|reverted", block?, etherscan_url, reason?}` |
 | `chain.verified` | `{entry_id, verifier_ok:true, reward_wei, tier}` |
 | `regression.recorded` | `{from,to,reason,entry_id}` |
 | `run.finished` | `{final_version, scores_by_version, total_gain}` |

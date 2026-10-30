@@ -32,7 +32,7 @@ def parse_args(argv=None):
     seed.add_argument("--run-id", required=True)
     ab = commands.add_parser("experiment")
     ab.add_argument("--task", default="ttl-cache")
-    ab.add_argument("--trials", type=int, default=3)
+    ab.add_argument("--trials", type=int, default=5)
     return parser.parse_args(argv)
 
 
