@@ -23,7 +23,7 @@ Schema in `shared/memory_entry.schema.json`.
 
 ```json
 {
-  "schema": "reflections.memory.v1",
+  "schema": "autoevolve.memory.v1",
   "entry_id": "0x<32 bytes hex>",
   "agent_id": "agentA",
   "agent_address": "0x...",
@@ -94,7 +94,7 @@ interface IMemoryRegistry {
     function submitNegative(bytes32 entryId, bytes32 taskSignature, string calldata cid, bytes32 supersedes) external;
 
     function postEvidence(bytes32 reusedEntryId, bool supported, bytes32 reporterEntryId) external;
-    // reporterEntryId must be a verified entry by msg.sender whose delta justifies the claim; royalty paid to original author when supported.
+    // reporterEntryId must be a verified entry by msg.sender whose delta justifies the claim.
 
     function getEntry(bytes32 entryId) external view returns (Entry memory);
     function entriesByTask(bytes32 taskSignature) external view returns (bytes32[] memory);
@@ -102,8 +102,9 @@ interface IMemoryRegistry {
 ```
 
 - `ProofVerifier`: the unmodified EZKL-exported Solidity verifier. The registry calls it via `verifyProof(bytes proof, uint256[] instances) returns (bool)` (use the signature the exported contract actually has, wrap it if needed).
-- `RewardEscrow`: holds ETH. `reward = 0.001 ether` per verified improvement, `royalty = 0.0003 ether` to the original author on supported reuse. Per-address daily cap. Owner can top up.
+- `RewardEscrow`: holds ETH. `reward = 0.001 ether` per verified improvement. Per-address daily cap. Owner can top up. No royalty payout (cut for the three-person scope).
 - The registry requires `instances` to contain `scoreHashOld`, `scoreHashNew` and `improved == 1`, and rejects reused `entryId`.
+- **Memory commitment check** (required by the PS: the verifier must "verify the IPFS memory commitment"): the registry requires `entryId == keccak256(abi.encodePacked(cid, scoreHashOld, scoreHashNew, taskSignature, author))`. This binds the on-chain record to the exact CID and scores submitted, not just a CID stored next to an arbitrary id.
 
 ## 4. Bridge HTTP API (`bridge/`, port 8787)
 

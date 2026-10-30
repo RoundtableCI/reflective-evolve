@@ -1,6 +1,6 @@
 # 05 - Track C: Contracts, Storage and Bridge (`contracts/`, `bridge/`)
 
-Owner: _assign_. Tooling: Foundry (Solidity ^0.8.24), OpenZeppelin, a small Node (TypeScript, `viem`, `express`) or Python (`FastAPI`, `web3.py`) bridge. Pick one and stick to it. Recommendation: **TypeScript**, since `viem` shares types with the dashboard.
+Owner: Person 2 (bridge) and Person 3 (contracts), for a three-person team. Tooling: Foundry (Solidity ^0.8.24), OpenZeppelin, and a Python (`FastAPI`, `web3.py`) bridge — **not** the TypeScript option the docs originally suggested, since Person 2 already owns `agent/` in Python and this avoids splitting them across two languages. The bridge's HTTP API below is unchanged either way, so the dashboard is not affected by this choice.
 
 ## Contracts
 
@@ -10,22 +10,23 @@ Implements `IMemoryRegistry` exactly as in `02-INTERFACES.md`. Logic:
 
 - `submitImprovement`:
   1. Require `entryId` unused and non-empty `cid`.
-  2. Require `instances[0] == scoreHashOld`, `instances[1] == scoreHashNew`, `instances[2] == 1`.
-  3. Call the verifier. Revert `ProofInvalid` on failure.
-  4. Store the entry with `verified = true`, `tier = Candidate`. Index by task signature.
-  5. Call `RewardEscrow.payReward(author)`. Emit `ImprovementRecorded` and `RewardPaid`.
+  2. Require `entryId == keccak256(abi.encodePacked(cid, scoreHashOld, scoreHashNew, taskSignature, author))`. This is the memory-commitment check the PS asks for: it ties the CID to this specific entry, not just a CID stored next to an arbitrary id.
+  3. Require `instances[0] == scoreHashOld`, `instances[1] == scoreHashNew`, `instances[2] == 1`.
+  4. Call the verifier. Revert `ProofInvalid` on failure.
+  5. Store the entry with `verified = true`, `tier = Candidate`. Index by task signature.
+  6. Call `RewardEscrow.payReward(author)`. Emit `ImprovementRecorded` and `RewardPaid`.
 - `submitNegative`: store `verified = false`, no reward. Anyone may submit but the dashboard labels it unverified.
 - `postEvidence(reusedEntryId, supported, reporterEntryId)`:
   - Require `reporterEntryId` is a verified entry authored by `msg.sender` (this ties evidence to a proven outcome, which blocks spam).
   - Increment `supported` or `contradicted`, then recompute the tier: `1 -> Validated`, `2 -> Trusted`, `3 -> Canonical` (only counting `supported - contradicted`), demote one tier if `contradicted > supported`.
-  - If `supported`, pay royalty to the original author through the escrow. One evidence per `(reporter, reused)` pair.
+  - One evidence per `(reporter, reused)` pair. No royalty payout (cut for scope — trust tiers are the only consequence of evidence).
 - Never delete. `supersedes` just records the link.
 - Gas: keep the CID as `string`, keep structs packed, no loops over unbounded arrays in writes. `entriesByTask` is a read helper returning an array (cap at 200 for the view).
 
 ### `RewardEscrow.sol`
 
-- Holds ETH, `payReward(address)` and `payRoyalty(address)` callable only by the registry.
-- `reward = 0.001 ether`, `royalty = 0.0003 ether`, configurable by owner.
+- Holds ETH, `payReward(address)` callable only by the registry.
+- `reward = 0.001 ether`, configurable by owner.
 - Per-address daily cap, pausable, owner `withdraw`. Skip silently (emit `RewardSkipped`) if the balance is too low so a dry escrow never blocks memory writes.
 
 ### `Verifier.sol`
@@ -47,10 +48,10 @@ Fund two agent wallets plus the deployer with Sepolia ETH early (faucets are rat
 
 ## Storage: Pinata / IPFS
 
-- `POST /pin` uploads the memory entry JSON with `pinJSONToIPFS` (or the v3 files API), name `reflections-<entry_id>`, and returns the CID.
+- `POST /pin` uploads the memory entry JSON with `pinJSONToIPFS` (or the v3 files API), name `autoevolve-<entry_id>`, and returns the CID.
 - Canonicalise JSON before pinning (sorted keys, no extra whitespace) so the CID is reproducible.
 - Cache fetched entries on disk keyed by CID (immutable, so the cache never goes stale).
-- Fallbacks when the gateway is slow: try a second public gateway, then the local cache, then `shared/baked/`.
+- Offline/fallback: simplified to one path for a three-person team — if the gateway is slow or `OFFLINE=1`, replay from `shared/baked/`. No second-gateway chase.
 - Filecoin: mention that Pinata/IPFS content can be backed by Filecoin deals for durability. Do not build it unless everything else is done.
 
 ## Bridge service (`bridge/`)
@@ -66,7 +67,7 @@ Implements the HTTP API and the SSE event stream from `02-INTERFACES.md`.
 
 ## Seeding for the demo
 
-Script `bridge/scripts/seed.ts` registers a history of 6 to 10 entries across a few task signatures (a mix of improvements, a regression, one superseded entry, evidence posts that create a Trusted entry). This gives the graph view and the A/B demo real depth. Store the seed CIDs in `shared/baked/seed.json`.
+Script `bridge/scripts/seed.py` registers a history of 6 to 10 entries across a few task signatures (a mix of improvements, a regression, one superseded entry, evidence posts that create a Trusted entry). This gives the graph view and the A/B demo real depth. Store the seed CIDs in `shared/baked/seed.json`.
 
 ## Definition of done
 

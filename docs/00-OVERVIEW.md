@@ -23,7 +23,7 @@ An agent that improves its own output across versions, **proves** each improveme
 
 - Multi-stage loop V1 -> V2 -> V3 with automated changelog and measurable gains
 - EZKL proof of improvement, verified by a Solidity verifier on Sepolia
-- Diffs, critique logs and embeddings on IPFS (Pinata), CID recorded on-chain
+- Diffs, critique logs and embeddings on IPFS (Pinata), CID recorded on-chain and bound to the entry (`entryId` commits to the CID, not just stored beside it) — this is what satisfies the PS requirement that the verifier "verifies the IPFS memory commitment"
 - Reward escrow that pays the agent wallet on verified improvement
 - Second independent agent that reads the registry and inherits fix history
 - Dashboard: live execution tree, side-by-side diffs, ZK status, on-chain CID log
@@ -34,19 +34,19 @@ An agent that improves its own output across versions, **proves** each improveme
 - Trust tiers and confidence with decay (D1)
 - Negative memory (D2)
 - A/B "with vs without memory" experiment with attested delta (D3, **the headline demo**)
-- Knowledge-graph view of memory (D4)
-- Memory royalties to the original author on verified reuse (D5, stretch)
+- Simple memory view of registry entries (D4, reduced scope)
 
 ### Cut list (do not build)
 
 - Proving LLM inference or embeddings in-circuit
 - Filecoin deals (IPFS pinning is enough; mention Filecoin as the durability path)
-- Multiple chains, token launch, governance voting
+- Multiple chains, token launch, governance voting, memory royalties (D5)
+- A DataDAO voting mechanism — trust tiers (candidate -> validated -> trusted -> canonical), driven by verified reuse counts, are our curation substitute. Say this explicitly if a judge asks "where is the DAO"
 - User auth
 
 ## Task domain
 
-Code generation with a test harness: objective, fast, and visual in diffs. Three task families with a `task_signature` each (for example `lru-cache`, `rate-limiter`, `interval-merge`). Agent A runs one family. Agent B runs a **related** family or a harder variant so inherited lessons transfer (for example input validation and edge cases).
+Code generation with a test harness: objective, fast, and visual in diffs. Two task families, reduced from three to fit a three-person team: `lru-cache` (Agent A) and `ttl-cache` (Agent B), a sibling with the same trap classes (capacity-0, `None`/expiry edge cases) so inherited lessons transfer.
 
 ## Success criteria
 

@@ -59,6 +59,7 @@ candidate --(1 verified reuse)--> validated --(2)--> trusted --(3)--> canonical
 | Score vectors are the real ones | Poseidon hash of vectors is a public instance and must equal the hash stored in the IPFS entry |
 | Rubric was not tweaked after the fact | Weights are baked into the circuit, the circuit's verifying key is registered once in the registry |
 | Memory was not edited later | Content addressing: CID is the hash of the entry, and the CID is on-chain |
+| CID actually belongs to this entry, not swapped after the fact | `entryId = keccak256(cid, scoreHashOld, scoreHashNew, taskSignature, author)`, checked by the registry on submit |
 | System prompt kept secret | Only `keccak256(systemPrompt)` is public |
 | Reward is not replayable | `entryId` is unique and a used-proof guard rejects duplicates |
 

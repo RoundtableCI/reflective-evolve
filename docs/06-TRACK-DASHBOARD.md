@@ -1,6 +1,6 @@
 # 06 - Track D: Developer Dashboard (`dashboard/`)
 
-Owner: _assign_. Stack: Next.js 14 (App Router), TypeScript, Tailwind, `framer-motion`, `reactflow`, `viem`, a diff viewer (`react-diff-viewer-continued` or Monaco diff), `recharts` or `visx` for charts. The UI is a big part of how we get remembered. Spend real time on it, but build against the event contract and mocks from minute one.
+Owner: Person 1 (frontend, sole owner of this track). Stack: Next.js 14 (App Router), TypeScript, Tailwind, `framer-motion`, `reactflow`, `viem`, a diff viewer (`react-diff-viewer-continued` or Monaco diff), `recharts` or `visx` for charts. The UI is a big part of how we get remembered. Spend real time on it, but build against the event contract and mocks from minute one.
 
 ## Principles
 
@@ -29,9 +29,9 @@ Side-by-side V1 -> V2 -> V3 with a version scrubber. Changelog bullets pinned al
 
 A vertical stepper per improvement: `proving -> proof ready -> pinned (CID) -> tx pending -> verified on-chain -> reward paid`. Show proving time, proof size, verifier address, tx hash, block, reward in ETH. Failures show the revert reason in plain words.
 
-### 4. Memory graph (differentiator)
+### 4. Memory view (simplified differentiator)
 
-`reactflow` or a force graph of all registry entries by task signature: node size by confidence, ring colour by tier, dashed edges for `supersedes`, red nodes for contradicted or negative memory. Click an entry for its audit trail: author, CID, scores, evidence timeline, tier promotions, royalty paid.
+Reduced in scope for a three-person team: a flat, sortable/filterable list of registry entries for a task signature, not a force graph. Each row: tier badge, confidence meter, `supersedes` shown as a small "supersedes #..." link rather than a drawn edge, red row styling for contradicted or negative memory. Click a row for its audit trail panel: author, CID, scores, evidence timeline, tier promotions, and whether its `entryId` commitment check passed (the CID-to-entry binding described in `02-INTERFACES.md`) — label this clearly so judges can see the on-chain memory-commitment check, not just a stored CID.
 
 ### 5. A/B experiment (the headline slide)
 
@@ -43,7 +43,7 @@ Live table of `ImprovementRecorded`, `EvidencePosted`, `RewardPaid` with CIDs, a
 
 ## Components checklist
 
-`RunCanvas`, `ScoreRibbon`, `RadarMini`, `NodeInspector`, `MemoryPanel`, `DiffViewer`, `ChangelogList`, `ProofStepper`, `MemoryGraph`, `ExperimentCompare`, `ChainLogTable`, `HashChip` (copy and link), `StatusBadge`, `LiveBadge`.
+`RunCanvas`, `ScoreRibbon`, `RadarMini`, `NodeInspector`, `MemoryPanel`, `DiffViewer`, `ChangelogList`, `ProofStepper`, `MemoryList` (the simplified memory view, replacing a force-graph `MemoryGraph`), `ExperimentCompare`, `ChainLogTable`, `HashChip` (copy and link), `StatusBadge`, `LiveBadge`.
 
 ## Data layer
 
@@ -102,6 +102,6 @@ Rule: a screen uses at most 2 of {accent, warn, danger, chain} active at once, p
 
 1. Replay of a baked run animates the full tree, scores, diffs, proof stepper and chain log with no backend.
 2. Live mode connects to the bridge SSE and renders a real run.
-3. Memory graph and A/B screens render from `seed.json` and `experiment.json`.
+3. Memory view and A/B screens render from `seed.json` and `experiment.json`.
 4. No console errors, all hashes link out correctly, Lighthouse accessibility check passes basic contrast.
 5. Deployed (Vercel or similar) with `NEXT_PUBLIC_BRIDGE_URL` and a baked-replay default, so a public demo link works even if the live bridge is down.

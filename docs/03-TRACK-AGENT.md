@@ -1,11 +1,11 @@
 # 03 - Track A: Agent Engine (`agent/`)
 
-Owner: _assign_. Language: Python 3.11. Depends on: `02-INTERFACES.md` only. Mock the bridge and ZK with stubs until those tracks land.
+Owner: Person 2 (agent + bridge). Language: Python 3.11. Depends on: `02-INTERFACES.md` only. Mock the bridge and ZK with stubs until those tracks land.
 
 ## Deliverables
 
 1. `agent/llm.py` - Featherless client. Pinned model ids, `temperature=0`, retries, logs `sha256(prompt)` and `sha256(response)` for every call.
-2. `agent/tasks/` - 3 task families, each with `spec.md`, visible tests, edge-case tests, a benchmark script, and a `task_signature`.
+2. `agent/tasks/` - 2 task families (reduced from 3 for a three-person team), each with `spec.md`, visible tests, edge-case tests, a benchmark script, and a `task_signature`.
 3. `agent/harness.py` - runs candidate code in a sandbox (subprocess with timeout, no network, tmp dir), returns the integer score vector from `02-INTERFACES.md`.
 4. `agent/loop.py` - generate -> score -> critique -> revise, up to V3, with changelog.
 5. `agent/memory.py` - retrieval from the bridge, ranking, token-budgeted prompt injection, negative memory handling.
@@ -43,17 +43,18 @@ for n in 1..2:
 
 Make tasks where a naive V1 reliably misses edge cases that a critique can find. Examples:
 
-| Signature | Trap in V1 |
-|---|---|
-| `lru-cache` | capacity 0, update-existing-key ordering, `None` values |
-| `rate-limiter` | clock boundaries, burst after idle, concurrent keys |
-| `interval-merge` | touching intervals, unsorted input, empty list, single point |
+| Signature | Agent | Trap in V1 |
+|---|---|---|
+| `lru-cache` | A | capacity 0, update-existing-key ordering, `None` values |
+| `ttl-cache` | B | capacity 0, `None` values, expiry-boundary timing — shares A's trap classes by design |
 
-Agent B's demo task is a **sibling** with the same trap classes (for example `ttl-cache` shares capacity-0 and None-value traps). Inherited lessons then have real transferable value. Verify by running B without memory several times: V1 must reliably fail some robustness tests that memory would have prevented. If it doesn't, tune the task, not the claim.
+Agent B's demo task (`ttl-cache`) is a **sibling** of `lru-cache`, sharing the capacity-0 and `None`-value trap classes, so inherited lessons have real transferable value. Verify by running B without memory several times: V1 must reliably fail some robustness tests that memory would have prevented. If it doesn't, tune the task, not the claim.
 
 ## Memory retrieval
 
-1. `GET /memory?task=<sig>&k=8` returns candidates. Also query sibling signatures listed in `tasks/siblings.json`.
+Agent B satisfies the PS requirement that a second agent "query the smart contract" directly: it opens its own RPC connection with its own wallet and calls `entriesByTask` / `getEntry` on `MemoryRegistry` itself, then fetches each CID from IPFS, rather than only going through the bridge's `/memory` endpoint. Agent A may still use the bridge's `/memory` endpoint since the PS only requires the *second* agent to query on-chain directly.
+
+1. Call `entriesByTask(taskSignature)` on the registry (own RPC/wallet), or `GET /memory?task=<sig>&k=8` as a fallback/for Agent A. Also query sibling signatures listed in `tasks/siblings.json`.
 2. Rank by `tier` (canonical > trusted > validated > candidate) then confidence, then recency.
 3. Fit to a token budget (default 800 tokens): include `hypothesis`, `fix summary` and a 3-line diff excerpt. Drop lowest-ranked first.
 4. Split into **Lessons** (improvements) and **Avoid** (regressions and contradicted entries).

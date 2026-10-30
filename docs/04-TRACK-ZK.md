@@ -1,6 +1,6 @@
 # 04 - Track B: ZK Proof of Improvement (`zk/`)
 
-Owner: _assign_. Tooling: EZKL (Python package `ezkl`), PyTorch to export ONNX, Foundry for verifier tests. **This is the riskiest track. Time-box the first working proof to hour 6 and keep the circuit tiny.**
+Owner: Person 3 (ZK + contracts). Tooling: EZKL (Python package `ezkl`), PyTorch to export ONNX, Foundry for verifier tests. **This is the riskiest track. Time-box the first working proof to hour 6 and keep the circuit tiny. If it isn't working by hour 6, Person 2 (agent + bridge) drops what they're doing and helps here — the proof is what the whole pitch rests on.**
 
 ## What we prove
 
