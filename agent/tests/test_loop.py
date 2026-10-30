@@ -1,0 +1,81 @@
+import json
+
+import pytest
+
+from agent import events, loop
+from agent.events import EventSink
+from agent.llm import OfflineClient
+from agent.settlement import BakedSettlement
+
+AUTHOR = "0x" + "00" * 20
+
+
+def run_offline(tmp_path, monkeypatch, scenario="clean", memory=False):
+    monkeypatch.setattr(events, "RUNS_DIR", tmp_path)
+    sink = EventSink("run", "agentA")
+    tree = loop.Tree(sink)
+    best = loop.run(
+        OfflineClient("lru-cache", scenario), sink, BakedSettlement(sink, tree), tree,
+        "lru-cache", "agentA", AUTHOR, memory,
+    )
+    lines = sink.path.read_text(encoding="utf-8").splitlines()
+    return best, [json.loads(line) for line in lines]
+
+
+def of_type(stream, event_type):
+    return [e for e in stream if e["type"] == event_type]
+
+
+def test_clean_run_improves_twice(tmp_path, monkeypatch):
+    best, stream = run_offline(tmp_path, monkeypatch)
+    assert best.name == "V3"
+    assert len(of_type(stream, "chain.verified")) == 2
+    assert of_type(stream, "regression.recorded") == []
+    assert of_type(stream, "run.finished")[0]["data"]["total_gain"] > 0
+
+
+def test_regression_keeps_previous_version(tmp_path, monkeypatch):
+    best, stream = run_offline(tmp_path, monkeypatch, "regression")
+    recorded = of_type(stream, "regression.recorded")
+    assert len(recorded) == 1 and recorded[0]["data"]["from"] == "V1"
+    assert best.name == "V3"
+    assert of_type(stream, "diff.ready")[1]["data"]["from"] == "V1"
+
+
+def test_every_settled_output_is_labelled_baked(tmp_path, monkeypatch):
+    _, stream = run_offline(tmp_path, monkeypatch)
+    for name in ("proof.done", "ipfs.pinned", "chain.tx", "chain.verified"):
+        assert all(e["data"]["baked"] for e in of_type(stream, name))
+
+
+def test_memory_on_emits_retrieved_entries(tmp_path, monkeypatch):
+    _, stream = run_offline(tmp_path, monkeypatch, memory=True)
+    assert len(of_type(stream, "memory.retrieved")[0]["data"]["entries"]) == 2
+
+
+def test_parse_critique_handles_think_block_and_clamps():
+    text = '<think>{"not": "this"}</think>\nResult: {"findings": [], "quality_score": 140}'
+    assert loop.parse_critique(text)["quality_score"] == 100
+
+
+def test_bad_critic_twice_scores_quality_zero():
+    class Broken:
+        calls = 0
+
+        def complete(self, role, system, user):
+            Broken.calls += 1
+            return "not json"
+
+    class Result:
+        scores = [0, 0, 0, 0]
+        failed_tests = []
+
+    assert loop.critique_code(Broken(), "spec", "code", Result())["quality_score"] == 0
+    assert Broken.calls == 2
+
+
+@pytest.mark.parametrize(
+    "text", ["```python\nx = 1\n```", "Sure:\n```\nx = 1\n```\nDone", "x = 1\n"]
+)
+def test_extract_code(text):
+    assert loop.extract_code(text).strip() == "x = 1"

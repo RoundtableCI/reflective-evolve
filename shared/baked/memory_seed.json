@@ -1,0 +1,18 @@
+[
+  {
+    "entry_id": "0x1111111111111111111111111111111111111111111111111111111111111111",
+    "cid": "baked-seed-lesson",
+    "kind": "improvement",
+    "tier": "Validated",
+    "confidence": 0.8,
+    "summary": "Separate a missing key from a stored None value by testing membership, not the returned value"
+  },
+  {
+    "entry_id": "0x2222222222222222222222222222222222222222222222222222222222222222",
+    "cid": "baked-seed-avoid",
+    "kind": "regression",
+    "tier": "Candidate",
+    "confidence": 0.5,
+    "summary": "Removing keys from a Python list on every read made large caches slow"
+  }
+]
