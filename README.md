@@ -31,7 +31,7 @@ Details and the trust model are in [docs/01-ARCHITECTURE.md](docs/01-ARCHITECTUR
 2. Every version is scored by an **objective harness** (tests, robustness, efficiency, rubric), so scores are integers a circuit can reason about.
 3. An **EZKL ZK proof** shows `Score(Vn+1) > Score(Vn)` under a pre-committed weighting, without revealing the system prompt.
 4. The diff, critique log and embedding go to **IPFS**. The CID and proof go to a **Sepolia** contract that checks the proof, checks that the CID is bound to the entry (`entryId = keccak256(cid, scoreHashOld, scoreHashNew, taskSignature, author)`), and pays a micro-reward.
-5. **Agent B**, independent, connects to Sepolia with its own wallet, queries the registry directly, inherits the fix history, and avoids Agent A's failure loops. We show B's V1 score **with vs without** inherited memory, and that delta is itself proven.
+5. **Agent B**, independent, connects to Sepolia with its own wallet, queries the registry directly, inherits the fix history, and avoids Agent A's failure loops. We measure B's V1 score **with vs without** inherited memory, and the same circuit can prove that delta.
 
 ## What makes this different from a generic entry
 

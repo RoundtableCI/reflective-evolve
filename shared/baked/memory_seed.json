@@ -1,20 +1,11 @@
 [
   {
-    "entry_id": "0x5c0d9c67527d8ea022576538e1fba2702691202dcdb5cf2ea974c902c11b6c0b",
-    "cid": "baked-51097f272a59f3ee89c0bc77e3b7e33c",
-    "kind": "regression",
-    "tier": "Candidate",
-    "confidence": 0.5,
-    "summary": "lru-cache: Added `_sentinel` attribute initialized to `object()` in `__init__`.; Optimized `get` method to perform two dictionary lookups instead of three by using a sentinel value.; Replaced `if key in self.cache` with `value = self.cache.get(key, self._sentinel)` to check for cache hits.",
-    "task_signature": "lru-cache"
-  },
-  {
-    "entry_id": "0xe6d16ed7dee1270830c75e53f300e89d583c03a3a3624038019961664884199b",
-    "cid": "baked-7030090e1c2050eddee5d035e996d097",
+    "entry_id": "0x753b642ff99b130e2c0fd2d2fe90209bd62685dea7ec576df37b5cfa92b13d00",
+    "cid": "baked-3f26e8fc3ac981248796da44b69a06e1",
+    "task_signature": "lru-cache",
     "kind": "improvement",
     "tier": "Candidate",
     "confidence": 0.5,
-    "summary": "lru-cache: Added validation in `__init__` to raise `ValueError` for negative capacity.; Added early return in `put` method for capacity less than or equal to zero.",
-    "task_signature": "lru-cache"
+    "summary": "lru-cache: Added validation in `__init__` to raise `ValueError` if `capacity` is negative.; Modified `put()` to skip storage and eviction if `capacity` is zero.; Modified `put()` to remove existing keys without calling the eviction callback when `capacity` is zero."
   }
 ]
