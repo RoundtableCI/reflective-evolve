@@ -73,7 +73,7 @@ candidate --(1 verified reuse)--> validated --(2)--> trusted --(3)--> canonical
 | Area | Choice | Why |
 |---|---|---|
 | Agent | Python 3.11, `httpx`, `pydantic` | Fast to write, EZKL has a Python API |
-| LLM | Featherless API: `Qwen/Qwen2.5-Coder-32B-Instruct` generator, `deepseek-ai/DeepSeek-R1` critic | Matches the suggested adversarial separation |
+| LLM | Featherless API: `Qwen/Qwen2.5-Coder-32B-Instruct` generator, `deepseek-ai/DeepSeek-R1-0528` critic | Matches the suggested adversarial separation |
 | Embeddings | Small local model (`sentence-transformers/all-MiniLM-L6-v2`) | Free, offline, deterministic enough |
 | ZK | EZKL (Halo2) with Solidity verifier export | Fastest path to an on-chain verifier |
 | Chain | Sepolia, Foundry | Faucets, Etherscan, fast tests |

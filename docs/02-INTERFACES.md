@@ -34,13 +34,13 @@ Schema in `shared/memory_entry.schema.json`.
   "failure_pattern": "KeyError on eviction when capacity is 0",
   "changelog": ["..."],
   "diff": "<unified diff>",
-  "critique": { "model": "deepseek-ai/DeepSeek-R1", "findings": ["..."], "raw_hash": "0x.." },
+  "critique": { "model": "deepseek-ai/DeepSeek-R1-0528", "findings": ["..."], "raw_hash": "0x.." },
   "scores": { "old": [70,40,60,55], "new": [92,75,60,70] },
   "score_hash_old": "0x<poseidon>",
   "score_hash_new": "0x<poseidon>",
   "weights_version": "w-40-30-15-15",
   "system_prompt_hash": "0x<keccak256>",
-  "models": { "generator": "Qwen/Qwen2.5-Coder-32B-Instruct", "critic": "deepseek-ai/DeepSeek-R1", "temperature": 0 },
+  "models": { "generator": "Qwen/Qwen2.5-Coder-32B-Instruct", "critic": "deepseek-ai/DeepSeek-R1-0528", "temperature": 0 },
   "harness": { "image_digest": "sha256:...", "test_suite_hash": "0x.." },
   "embedding": { "model": "all-MiniLM-L6-v2", "dim": 384, "vector": [0.01, "..."] },
   "supersedes": null,
@@ -151,7 +151,7 @@ The dashboard must render purely from this stream plus bridge reads. It must nev
 ```
 FEATHERLESS_API_KEY=
 GENERATOR_MODEL=Qwen/Qwen2.5-Coder-32B-Instruct
-CRITIC_MODEL=deepseek-ai/DeepSeek-R1
+CRITIC_MODEL=deepseek-ai/DeepSeek-R1-0528
 PINATA_JWT=
 PINATA_GATEWAY=
 SEPOLIA_RPC_URL=

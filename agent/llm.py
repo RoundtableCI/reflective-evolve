@@ -23,7 +23,7 @@ class FeatherlessClient:
         self.api_key = os.environ["FEATHERLESS_API_KEY"]
         self.models = {
             "generator": os.environ.get("GENERATOR_MODEL", "Qwen/Qwen2.5-Coder-32B-Instruct"),
-            "critic": os.environ.get("CRITIC_MODEL", "deepseek-ai/DeepSeek-R1"),
+            "critic": os.environ.get("CRITIC_MODEL", "deepseek-ai/DeepSeek-R1-0528"),
         }
         self.models["changelog"] = self.models["generator"]
 

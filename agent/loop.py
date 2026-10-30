@@ -126,6 +126,9 @@ def run(llm, sink, settlement, tree, signature, agent_id, author, memory_enabled
         )
         code = extract_code(llm.complete("generator", SYSTEM_PROMPT, request))
         tree.done(revise)
+        if code.strip() == best.code.strip():
+            log.info("%s is unchanged from %s, stopping", name, best.name)
+            break
         candidate = evaluate(llm, sink, tree, spec, signature, name, code, revise)
         by_version[name] = candidate.total
 

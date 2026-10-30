@@ -42,6 +42,19 @@ def test_regression_keeps_previous_version(tmp_path, monkeypatch):
     assert of_type(stream, "diff.ready")[1]["data"]["from"] == "V1"
 
 
+def test_unchanged_revision_stops_without_a_regression(tmp_path, monkeypatch):
+    monkeypatch.setattr(events, "RUNS_DIR", tmp_path)
+    llm = OfflineClient("lru-cache")
+    v1, v2, _ = list(llm.outputs)
+    llm.outputs = iter([v1, v2, v2])
+    sink = EventSink("run", "agentA")
+    tree = loop.Tree(sink)
+    best = loop.run(llm, sink, BakedSettlement(sink, tree), tree, "lru-cache", "agentA", AUTHOR, False)
+    stream = [json.loads(line) for line in sink.path.read_text(encoding="utf-8").splitlines()]
+    assert best.name == "V2"
+    assert of_type(stream, "regression.recorded") == []
+
+
 def test_every_settled_output_is_labelled_baked(tmp_path, monkeypatch):
     _, stream = run_offline(tmp_path, monkeypatch)
     for name in ("proof.done", "ipfs.pinned", "chain.tx", "chain.verified"):
