@@ -48,7 +48,7 @@ Fund two agent wallets plus the deployer with Sepolia ETH early (faucets are rat
 
 ## Storage: Pinata / IPFS
 
-- `POST /pin` uploads the memory entry JSON with `pinJSONToIPFS` (or the v3 files API), name `autoevolve-<entry_id>`, and returns the CID.
+- `POST /pin` uploads the canonical JSON bytes with the Pinata V3 files API (`network=public`), so the CID is the hash of those exact bytes. The file is named `autoevolve-<sha256 prefix>` because `entryId` does not exist until after the CID does.
 - Canonicalise JSON before pinning (sorted keys, no extra whitespace) so the CID is reproducible.
 - Cache fetched entries on disk keyed by CID (immutable, so the cache never goes stale).
 - Offline/fallback: simplified to one path for a three-person team — if the gateway is slow or `OFFLINE=1`, replay from `shared/baked/`. No second-gateway chase.

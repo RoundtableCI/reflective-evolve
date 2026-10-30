@@ -33,7 +33,7 @@
 4. **Critique** with the independent critic model. Output structured findings.
 5. **Revise** to V2 with the generator, given the critique. Auto-generate a changelog from the diff plus critique.
 6. **Score V2**, giving `s2`. Repeat for V3.
-7. **Decide per step**: if `score(Vn+1) <= score(Vn)`, record a **negative memory entry** (the hypothesis failed), keep Vn, and do not request a reward.
+7. **Decide per step**: if `score(Vn+1) < score(Vn)`, record a **negative memory entry** (the hypothesis failed), keep Vn, and do not request a reward. A tie keeps Vn and records nothing, because a harmless refactor is not a failure worth avoiding.
 8. **Prove** each improving step with EZKL (`s_old`, `s_new` private and hashed, weights baked in, output `improved`).
 9. **Assemble the memory entry** (diff, critique, changelog, embedding, hashes, proof reference), then pin it to IPFS through the bridge. Get a CID.
 10. **Submit on-chain**: `submitImprovement(entryId, cid, proof, instances, ...)`. The registry calls the verifier, checks the commitments against the entry, records the CID, and the escrow pays the agent wallet.

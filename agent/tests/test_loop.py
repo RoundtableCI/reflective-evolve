@@ -106,3 +106,16 @@ def test_seed_memory_uses_only_real_run_entries(tmp_path, monkeypatch):
 def test_clean_bullets_strips_model_noise():
     text = "!!!!!!- Added a check\n\n* Moved `put`\n!!!!\n"
     assert loop.clean_bullets(text) == ["Added a check", "Moved `put`"]
+
+
+def test_tie_keeps_version_and_records_nothing(tmp_path, monkeypatch):
+    monkeypatch.setattr(events, "RUNS_DIR", tmp_path)
+    llm = OfflineClient("lru-cache")
+    v1, v2, _ = list(llm.outputs)
+    llm.outputs = iter([v1, v2, v2.replace("class LRUCache:", "# refactor\nclass LRUCache:")])
+    sink = EventSink("run", "agentA")
+    tree = loop.Tree(sink)
+    best = loop.run(llm, sink, BakedSettlement(sink, tree), tree, "lru-cache", "agentA", AUTHOR, False)
+    stream = [json.loads(line) for line in sink.path.read_text(encoding="utf-8").splitlines()]
+    assert best.name == "V2"
+    assert of_type(stream, "regression.recorded") == []
