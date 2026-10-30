@@ -43,6 +43,8 @@ function Mark({ node, state }: { node: RunNode; state: NodeState }) {
 function Pillar({ column, selected, onSelect }: { column: VersionColumn; selected: string | null; onSelect: (id: string) => void }) {
   const { version, state, code, score, gain, kept, final } = column;
   const shared = { state, selected, onSelect };
+  // Only a score awaiting its proof stays sealed: the baseline has nothing to prove, and a regression never gets one.
+  const settled = state !== "plain" || code?.role === "generate";
   return (
     <div
       className="pillar"
@@ -62,7 +64,7 @@ function Pillar({ column, selected, onSelect }: { column: VersionColumn; selecte
         <Step {...shared} node={score} kept={kept} className="pillar-score">
           {score.total !== undefined ? (
             <>
-              <Develop proven={state === "clear"} className="display">
+              <Develop proven={settled} className="display">
                 {score.total}
               </Develop>
               {gain ? <span className="gain">{gain > 0 ? `+${gain}` : gain}</span> : null}

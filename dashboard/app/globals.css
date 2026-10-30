@@ -455,6 +455,16 @@ button {
   border-style: dashed;
 }
 
+button.source-badge {
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+
+button.source-badge:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+
 .tier-marks {
   display: inline-flex;
   gap: 2px;

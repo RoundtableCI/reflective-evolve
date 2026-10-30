@@ -81,11 +81,10 @@ const BOB_MS = 1700;
 // The sky trails the scroll by this much, so a wheel notch still reads as a slow change of light.
 const DAY_MS = 420;
 
-// The moon starts inside the "o" of the wordmark. It lifts off over the first beat, then crosses
-// the sky and sets at dawn, and scrolling back retraces the same path to the letter.
+// The moon starts as the "o" of the wordmark. It lifts off over the first beat, then crosses the
+// sky and sets at dawn, and scrolling back retraces the same path to the letter.
 const MOON_WORD = "AutoEvolve";
-const MOON_DOT_EM = 0.14;
-const MOON_GROWTH = 2.4;
+const MOON_SKY_EM = 0.168;
 
 interface Moon {
   x: number;
@@ -163,17 +162,22 @@ function findDot(title: HTMLElement) {
   const context = document.createElement("canvas").getContext("2d");
   if (!letter || !word || !context) return null;
   const style = getComputedStyle(title);
-  const size = parseFloat(style.fontSize);
   context.font = `400 ${style.fontSize} Redaction`;
-  const top = context.measureText("o").actualBoundingBoxAscent;
+  const ink = context.measureText("o");
+  const inkWidth = ink.actualBoundingBoxLeft + ink.actualBoundingBoxRight;
+  const inkHeight = ink.actualBoundingBoxAscent + ink.actualBoundingBoxDescent;
   const risen = new DOMMatrixReadOnly(style.transform).m42;
   const rect = letter.getBoundingClientRect();
   const baseline = rect.top - risen + ascentOf(word, style.fontSize);
-  const radius = (size * MOON_DOT_EM) / 2;
-  return { x: rect.left + rect.width / 2, y: baseline - top / 2, radius };
+  return {
+    x: rect.left + (ink.actualBoundingBoxRight - ink.actualBoundingBoxLeft) / 2,
+    y: baseline - (ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent) / 2,
+    radius: Math.max(inkWidth, inkHeight) / 2,
+    skyRadius: parseFloat(style.fontSize) * MOON_SKY_EM,
+  };
 }
 
-// While it is the dot, the moon floats with the letter under it.
+// While it is the letter, the moon floats with the rest of the word.
 function placeMoon(element: HTMLElement, moon: Moon, bob: number) {
   const y = moon.y - bob * (1 - moon.free);
   element.style.width = element.style.height = `${moon.radius * 2}px`;
@@ -188,7 +192,7 @@ function showDay(stage: HTMLElement | null, water: Water | null, ridges: PaintRi
   ridges?.(scene.sky[1], scene.sky[0]);
 }
 
-// The letter the moon rests in, marked so its position can be read from the page.
+// The letter the moon stands in for, marked so its position can be read from the page.
 function MoonLetter({ word }: { word: string }) {
   const at = word.lastIndexOf("o");
   return (
@@ -296,10 +300,11 @@ export function Story({ facts }: { facts: StoryFacts }) {
           moonAt.current = {
             x: dot.current.x + (skyX - dot.current.x) * eased,
             y: dot.current.y + (skyY - dot.current.y) * eased,
-            radius: dot.current.radius * (1 + (MOON_GROWTH - 1) * eased),
+            radius: dot.current.radius + (dot.current.skyRadius - dot.current.radius) * eased,
             free: eased,
           };
           placeMoon(moon.current, moonAt.current, 0);
+          stage.current.style.setProperty("--moon-free", eased.toFixed(3));
         }
       }
       const nearest = Math.round(position);

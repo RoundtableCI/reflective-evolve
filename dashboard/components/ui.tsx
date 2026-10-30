@@ -224,13 +224,26 @@ const SOURCES: Record<Source | "recorded", { glyph: GlyphName; text: string }> =
   baked: { glyph: "sample", text: "Sample data" },
 };
 
-export function LiveBadge({ source, suffix }: { source: Source | "recorded"; suffix?: string }) {
+// With onPress the badge is a control as well as a label, as it is for a run that can be replayed.
+export function LiveBadge({ source, suffix, onPress }: { source: Source | "recorded"; suffix?: string; onPress?: () => void }) {
   const { glyph, text } = SOURCES[source];
-  return (
-    <span className="source-badge" data-source={source}>
+  const content = (
+    <>
       <Glyph name={glyph} size={11} />
       {text}
       {suffix ? ` ${suffix}` : ""}
+    </>
+  );
+  if (onPress) {
+    return (
+      <button type="button" className="source-badge" data-source={source} onClick={onPress}>
+        {content}
+      </button>
+    );
+  }
+  return (
+    <span className="source-badge" data-source={source}>
+      {content}
     </span>
   );
 }

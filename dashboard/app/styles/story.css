@@ -98,13 +98,17 @@
   }
 }
 
-/* Starts as the dot of the i, so it needs no glow until the sky is dark enough to carry one. */
+/* Starts as the o of the wordmark. The letter comes back as the moon leaves it. */
+[data-dot] {
+  opacity: var(--moon-free, 0);
+}
+
 .moon {
   position: absolute;
   left: 0;
   top: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 34%, #fffdf6, #f1ebdc 58%, #d9d2c6 100%);
+  background: #e6e0d2 url("/moon.png") center / cover;
   box-shadow: 0 0 22px 2px rgb(255 248 230 / 0.32);
   will-change: transform;
 }
