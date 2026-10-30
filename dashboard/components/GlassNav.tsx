@@ -1,0 +1,38 @@
+"use client";
+
+import { FloodLink } from "./Flood";
+import { Glyph } from "./ui";
+
+const LINKS = [
+  { href: "/run/run-a-lru", label: "Run" },
+  { href: "/run/run-a-lru/diff", label: "Diff" },
+  { href: "/run/run-a-lru/proof", label: "Proof" },
+  { href: "/memory", label: "Memory" },
+  { href: "/experiment", label: "A/B" },
+  { href: "/chain", label: "Chain" },
+];
+
+// Light on real glass moves with the viewer, so the highlight follows the cursor.
+export function trackGlassLight(event: React.PointerEvent) {
+  const glass = (event.target as HTMLElement).closest<HTMLElement>(".glass");
+  if (!glass) return;
+  const box = glass.getBoundingClientRect();
+  glass.style.setProperty("--x", `${event.clientX - box.left}px`);
+  glass.style.setProperty("--y", `${event.clientY - box.top}px`);
+}
+
+export function GlassNav() {
+  return (
+    <nav className="glass-nav" aria-label="Screens" onPointerMove={trackGlassLight}>
+      {LINKS.map((link) => (
+        <FloodLink key={link.href} href={link.href} className="glass">
+          {link.label}
+        </FloodLink>
+      ))}
+      <a className="glass" href="https://github.com/Morizz00/reflections" target="_blank" rel="noreferrer">
+        Source
+        <Glyph name="external" size={11} />
+      </a>
+    </nav>
+  );
+}
