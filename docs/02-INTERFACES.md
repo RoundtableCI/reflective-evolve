@@ -24,7 +24,6 @@ Schema in `shared/memory_entry.schema.json`.
 ```json
 {
   "schema": "autoevolve.memory.v1",
-  "entry_id": "0x<32 bytes hex>",
   "agent_id": "agentA",
   "agent_address": "0x...",
   "task_signature": "lru-cache",
@@ -51,6 +50,7 @@ Schema in `shared/memory_entry.schema.json`.
 ```
 
 Notes:
+- The blob does **not** contain `entry_id`, because `entryId` is derived from the CID (section 3). Order: build blob -> pin -> get CID -> derive `entryId`. Anything that needs the id gets it from the chain or from the bridge response, never from the blob.
 - `scores.old/new` in the public blob are for transparency. The **proof** does not need them revealed, only the hashes. For the hackathon the blob includes them (judges can verify the hash). The system prompt itself is never included.
 - `kind: regression` entries are negative memory. They are never submitted for reward but are pinned and registered with `proofless = true` so they appear in the registry flagged as unverified negative lessons.
 
@@ -104,7 +104,9 @@ interface IMemoryRegistry {
 - `ProofVerifier`: the unmodified EZKL-exported Solidity verifier. The registry calls it via `verifyProof(bytes proof, uint256[] instances) returns (bool)` (use the signature the exported contract actually has, wrap it if needed).
 - `RewardEscrow`: holds ETH. `reward = 0.001 ether` per verified improvement. Per-address daily cap. Owner can top up. No royalty payout (cut for the three-person scope).
 - The registry requires `instances` to contain `scoreHashOld`, `scoreHashNew` and `improved == 1`, and rejects reused `entryId`.
-- **Memory commitment check** (required by the PS: the verifier must "verify the IPFS memory commitment"): the registry requires `entryId == keccak256(abi.encodePacked(cid, scoreHashOld, scoreHashNew, taskSignature, author))`. This binds the on-chain record to the exact CID and scores submitted, not just a CID stored next to an arbitrary id.
+- **Memory commitment check** (required by the PS: the verifier must "verify the IPFS memory commitment"): `submitImprovement` requires `entryId == keccak256(abi.encodePacked(cid, scoreHashOld, scoreHashNew, taskSignature, author))`. This binds the on-chain record to the exact CID and scores submitted, not just a CID stored next to an arbitrary id. It does not bind the CID to the proof, so say so if asked.
+- Negative entries have no score hashes, so `submitNegative` requires `entryId == keccak256(abi.encodePacked(cid, taskSignature, author))`.
+- `author` is `msg.sender` in both checks, so each transaction must be signed with that agent's own key.
 
 ## 4. Bridge HTTP API (`bridge/`, port 8787)
 
@@ -117,6 +119,7 @@ interface IMemoryRegistry {
 | POST | `/evidence` | `{reused_entry_id, supported, reporter_entry_id}` | `{ "tx": "0x.." }` |
 | GET | `/memory?task=<signature>&k=5` | | ranked entries `[ {entry_id, cid, tier, confidence, entry} ]` |
 | GET | `/events` | SSE | live event stream (below) |
+| POST | `/events` | one event (section 5) | `{ "ok": true }`. Agents push events here for fan-out to dashboard clients |
 | GET | `/health` | | `{ ok, chainId, registry, pinata }` |
 
 `?offline=1` or env `OFFLINE=1` serves baked artifacts from `shared/baked/` instead of hitting Pinata and Sepolia.
