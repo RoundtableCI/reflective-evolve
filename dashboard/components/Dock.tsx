@@ -7,12 +7,13 @@ import { bakedRun } from "@/lib/baked";
 import { useRuns } from "@/lib/store";
 import { trackGlassLight } from "./GlassNav";
 import { ReplayMenu } from "./ReplayMenu";
+import { rippleChange } from "./Ripple";
 import { LiveBadge } from "./ui";
 
 export function Dock() {
   const pathname = usePathname();
   const router = useRouter();
-  const { activeRunId, runIds, runs, liveRuns, sourceOf, playback, bridgeConfigured, live, connectLive, disconnectLive } = useRuns();
+  const { activeRunId, runIds, runs, liveRuns, sourceOf, playback, restart, bridgeConfigured, live, connectLive, disconnectLive } = useRuns();
   const base = `/run/${activeRunId}`;
   const tabs = [
     { href: base, label: "Run", match: (p: string) => /^\/run\/[^/]+$/.test(p) },
@@ -43,6 +44,11 @@ export function Dock() {
   const source = pathname === "/experiment" ? "recorded" : onRunScreen ? sourceOf(activeRunId) : live === "on" ? "live" : "recorded";
   const replaying = onRunScreen && playback.runId === activeRunId && playback.playing;
 
+  const replay = () => {
+    rippleChange(() => restart(activeRunId));
+    router.push(base);
+  };
+
   return (
     <header className="dock frost">
       <Link href="/" className="wordmark" aria-label="AutoEvolve">
@@ -70,7 +76,7 @@ export function Dock() {
             {live === "off" ? "Connect live" : live === "lost" ? "Reconnecting" : "Disconnect"}
           </button>
         ) : null}
-        <LiveBadge source={source} suffix={replaying ? `x${playback.speed}` : undefined} />
+        <LiveBadge source={source} suffix={replaying ? `x${playback.speed}` : undefined} onPress={source === "replay" ? replay : undefined} />
       </div>
       <nav className="tabs" aria-label="Screens" onPointerMove={trackGlassLight}>
         {tabs.map((tab) => (
