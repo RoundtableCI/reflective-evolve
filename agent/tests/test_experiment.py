@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from agent import embed, experiment, memory
 
 CORRECT = (Path(__file__).parent.parent / "fixtures" / "ttl_cache_correct.py").read_text(encoding="utf-8")
@@ -17,6 +19,19 @@ class FakeLLM:
         self.prompts.append(user)
         code = CORRECT if "reject bad capacity" in user else BROKEN
         return f"```python\n{code}```"
+
+
+@pytest.fixture(autouse=True)
+def code_dir(tmp_path, monkeypatch):
+    monkeypatch.setattr(experiment, "CODE_DIR", tmp_path)
+    return tmp_path
+
+
+def test_each_solution_and_its_failures_are_recorded(code_dir):
+    result = experiment.run(FakeLLM(), "ttl-cache", [LESSON], trials=2)
+    assert sorted(path.name for path in code_dir.glob("*.py")) == ["off-1.py", "off-2.py", "on-1.py", "on-2.py"]
+    assert result["off"]["test_failures"]["test_put_then_get"] == 2
+    assert result["on"]["test_failures"] == {}
 
 
 def test_memory_reaches_only_the_on_arm():

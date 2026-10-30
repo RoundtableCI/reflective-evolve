@@ -107,7 +107,28 @@ cd dashboard && npm test
 
 ## Deployed contracts
 
-Sepolia deployment is pending. Addresses will be listed here and in `shared/deployments.sepolia.json`.
+On Sepolia, from `shared/deployments.sepolia.json`:
+
+| Contract | Address |
+|---|---|
+| MemoryRegistry | `0xbF8abaCe162FA3Db70B4C9cb03e03d5B094344B1` |
+| RewardEscrow | `0xaE091221A5B143e9aC0E76989Cc052D3708d1F31` |
+| Halo2Verifier | `0x83D106D8e5224DCd5Da23Ed2367bcc73723B35d2` |
+
+## A/B result
+
+Agent B's first attempt at `ttl-cache`, 5 trials each way, using one lesson from Agent A's live `lru-cache` run. Trial count and reporting were fixed before the run. Results and every generated solution are in `shared/baked/`.
+
+| Measure | Without memory | With memory |
+|---|---|---|
+| Median robustness | 75 | 83 |
+| Median total score | 8050 | 9415 |
+| Capacity-0 test failed | 4 of 5 | 0 of 5 |
+| Negative-capacity test failed | 5 of 5 | 0 of 5 |
+| Zero-TTL test failed | 5 of 5 | 5 of 5 |
+| Expiry-boundary test failed | 1 of 5 | 5 of 5 |
+
+Memory fixed the two failures it covered, and left zero-TTL unfixed. Expiry-boundary failures rose, so inherited memory can also add a new mistake. Part of the total gain comes from efficiency and quality scores, which the lesson doesn't address. This is a small sample, and the delta has not been proven on-chain.
 
 ## Known limits
 
