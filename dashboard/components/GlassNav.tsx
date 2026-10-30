@@ -5,11 +5,11 @@ import { Glyph } from "./ui";
 
 const LINKS = [
   { href: "/run/run-a-lru", label: "Run" },
-  { href: "/run/run-a-lru/diff", label: "Diff" },
+  { href: "/run/run-a-lru/diff", label: "Changes" },
   { href: "/run/run-a-lru/proof", label: "Proof" },
   { href: "/memory", label: "Memory" },
-  { href: "/experiment", label: "A/B" },
-  { href: "/chain", label: "Chain" },
+  { href: "/experiment", label: "Compare" },
+  { href: "/chain", label: "On-chain" },
 ];
 
 // Light on real glass moves with the viewer, so the highlight follows the cursor.

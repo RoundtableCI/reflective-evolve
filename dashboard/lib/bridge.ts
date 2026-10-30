@@ -1,3 +1,4 @@
+import type { Finding } from "./baked";
 import type { Tier } from "./events";
 import { normaliseTier } from "./format";
 
@@ -18,6 +19,15 @@ export interface RankedEntry {
   entry: Record<string, unknown>;
 }
 
+// The fields of the memory entry blob (docs/02 section 2) that the UI reads.
+export interface EntryBlob {
+  critique?: { model?: string; findings?: Finding[] };
+  models?: { generator?: string; critic?: string };
+  system_prompt_hash?: string;
+  score_hash_old?: string;
+  score_hash_new?: string;
+}
+
 async function read<T>(path: string): Promise<T> {
   const response = await fetch(`${BRIDGE_URL}${path}`);
   if (!response.ok) throw new Error(`Bridge returned ${response.status} for ${path}`);
@@ -26,7 +36,7 @@ async function read<T>(path: string): Promise<T> {
 
 export const fetchHealth = () => read<Health>("/health");
 
-export const fetchEntry = (cid: string) => read<Record<string, unknown>>(`/entry/${encodeURIComponent(cid)}`);
+export const fetchEntry = (cid: string) => read<EntryBlob>(`/entry/${encodeURIComponent(cid)}`);
 
 export const fetchMemory = async (task: string, k = 5): Promise<RankedEntry[]> => {
   const entries = await read<(Omit<RankedEntry, "tier"> & { tier: Tier | number })[]>(

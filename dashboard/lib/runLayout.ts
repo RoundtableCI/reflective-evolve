@@ -3,11 +3,11 @@ import { isRegressed, isVerified, type RunNode, type RunState } from "./runState
 
 const COLUMN = 262;
 const STEP = 131;
-const PROOF_STEP = 88;
+const PROOF_STEP = 84;
 const PROOF_OFFSET = 60;
 
 // Lanes around the mirror line: the generator above it, the independent critic below it.
-const LANE = { proof: -112, generator: 0, mirror: 127, critic: 190 };
+const LANE = { proof: -112, generator: 0, mirror: 127, critic: 190, sunkCritic: 266 };
 
 export type NodeState = "plain" | "clear" | "crack";
 
@@ -15,6 +15,8 @@ export interface RunNodeData extends Record<string, unknown> {
   node: RunNode;
   state: NodeState;
   small: boolean;
+  // Set on the score of a failed version: the version that was kept instead.
+  kept?: string;
   selected: boolean;
   onSelect: (id: string) => void;
 }
@@ -34,7 +36,8 @@ function positionOf(node: RunNode, run: RunState) {
     case "score":
       return { x: column + STEP, y: lane };
     case "critique":
-      return { x: column + STEP, y: LANE.critic };
+      // The score of a failed version already sits in the critic lane.
+      return { x: column + STEP, y: isRegressed(run, node.version) ? LANE.sunkCritic : LANE.critic };
     case "prove":
       return { x: column + PROOF_OFFSET, y: LANE.proof };
     case "pin":
@@ -46,6 +49,13 @@ function positionOf(node: RunNode, run: RunState) {
 
 const isProofRole = (node: RunNode) => node.role === "prove" || node.role === "pin" || node.role === "submit";
 
+// The agent hangs settlement off the critique, but a drawn edge from there would cross the score
+// sitting directly above it. Settlement acts on the score, so the line starts there.
+function drawnParent(node: RunNode, run: RunState) {
+  const parent = node.parentId ? run.nodes[node.parentId] : undefined;
+  return isProofRole(node) && parent?.role === "critique" ? parent.parentId : node.parentId;
+}
+
 function stateOf(node: RunNode, run: RunState): NodeState {
   if (node.role === "critique" || node.role === "retrieve") return "plain";
   if (isRegressed(run, node.version)) return "crack";
@@ -54,7 +64,7 @@ function stateOf(node: RunNode, run: RunState): NodeState {
 
 export const boundsFor = (run: RunState) => {
   const left = run.memoryEnabled ? -STEP - 12 : -12;
-  return { x: left, y: LANE.proof - 14, width: 860 - left, height: LANE.critic + 64 + 14 - (LANE.proof - 14) };
+  return { x: left, y: LANE.proof - 14, width: 860 - left, height: LANE.sunkCritic + 64 + 14 - (LANE.proof - 14) };
 };
 
 export function buildGraph(run: RunState, selected: string | null, onSelect: (id: string) => void) {
@@ -84,21 +94,23 @@ export function buildGraph(run: RunState, selected: string | null, onSelect: (id
       node,
       state: stateOf(node, run),
       small: isProofRole(node),
+      kept: node.role === "score" ? run.regressions.find((r) => r.to === node.version)?.from : undefined,
       selected: selected === node.id,
       onSelect,
     } satisfies RunNodeData,
   }));
 
   const edges: Edge[] = present
-    .filter((node) => node.parentId && positions.has(node.parentId))
+    .filter((node) => positions.has(drawnParent(node, run) as string))
     .map((node) => {
-      const from = positions.get(node.parentId as string) as { x: number; y: number };
+      const source = drawnParent(node, run) as string;
+      const from = positions.get(source) as { x: number; y: number };
       const to = positions.get(node.id) as { x: number; y: number };
       const rises = to.y < from.y - 40;
       const falls = to.y > from.y + 40;
       return {
-        id: `${node.parentId}-${node.id}`,
-        source: node.parentId as string,
+        id: `${source}-${node.id}`,
+        source,
         target: node.id,
         sourceHandle: rises ? "t" : falls ? "b" : "r",
         targetHandle: rises ? "b" : falls ? "t" : "l",

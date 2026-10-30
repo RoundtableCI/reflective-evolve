@@ -41,8 +41,8 @@ export function ChainLogTable() {
     <>
       <header className="page-head">
         <div>
-          <span className="label">Exhibit 06</span>
-          <h1>Chain log</h1>
+          <h1>On-chain record</h1>
+          <p>Every improvement, reuse report and reward, as written to Sepolia.</p>
         </div>
         <span className="notice">
           {visible.length} of {rows.length} events

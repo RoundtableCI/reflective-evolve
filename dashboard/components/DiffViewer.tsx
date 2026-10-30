@@ -106,8 +106,8 @@ export function DiffViewer({ run }: { run: RunState }) {
     <>
       <header className="page-head">
         <div>
-          <span className="label">Exhibit 02</span>
-          <h1>{diff ? `${diff.from} to ${diff.to}` : "No diff yet"}</h1>
+          <h1>{diff ? `Changes, ${diff.from} to ${diff.to}` : "No changes yet"}</h1>
+          <p>What the agent rewrote between versions, and why.</p>
         </div>
         <div className="flex items-center gap-4">
           <div className="scrubber" role="group" aria-label="Choose a version step">
@@ -140,7 +140,7 @@ export function DiffViewer({ run }: { run: RunState }) {
         <div className="diff-layout">
           <div className="diff-pane">{split ? <SplitDiff diff={diff} /> : <UnifiedDiff diff={diff} />}</div>
           <aside className="changelog">
-            <h2 className="label">Changelog</h2>
+            <h2 className="label">What changed</h2>
             <ol>
               {diff.changelog.map((item, i) => (
                 <li key={item}>

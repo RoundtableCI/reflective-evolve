@@ -16,6 +16,7 @@ function stepState(proof: Proof, index: number) {
 }
 
 function failureText(proof: Proof) {
+  if (proof.revertReason) return `The contract rejected this proof: ${proof.revertReason}.`;
   return proof.etherscanUrl
     ? "The transaction reverted. Open it on Etherscan for the reason."
     : "The transaction reverted. No reason was reported.";
@@ -26,7 +27,7 @@ function ProofSheet({ proof, run, sample }: { proof: Proof; run: RunState; sampl
   const oldTotal = totals.get(proof.from);
   const newTotal = totals.get(proof.to);
   const verified = proof.step >= 4 && !proof.failed;
-  const noTx = sample ? "baked, no tx" : undefined;
+  const noTx = sample ? "sample, no tx" : undefined;
 
   return (
     <article className="sheet" aria-label={`Proof of ${proof.from} to ${proof.to}`}>
@@ -41,7 +42,7 @@ function ProofSheet({ proof, run, sample }: { proof: Proof; run: RunState; sampl
             </Develop>
           </h2>
           <div className="sheet-gain" data-verified={verified}>
-            {verified ? <StatusBadge status="verified" /> : null} +{(newTotal ?? 0) - (oldTotal ?? 0)} over weights 40, 30, 15, 15
+            {verified ? <StatusBadge status="verified" /> : null} +{(newTotal ?? 0) - (oldTotal ?? 0)} points
           </div>
           <ol className="stepper">
             {PROOF_STEPS.map((step, i) => (
@@ -139,12 +140,9 @@ export function ProofPanel({ run }: { run: RunState }) {
     <>
       <header className="page-head">
         <div>
-          <span className="label">Exhibit 03</span>
-          <h1>Proof and chain</h1>
+          <h1>Proof</h1>
+          <p>Each improvement gets a cryptographic proof that its score really went up, recorded on Sepolia.</p>
         </div>
-        <span className="notice">
-          {run.id}, {run.task}
-        </span>
       </header>
       {sample ? <SampleNote /> : null}
       <div className="proofs">

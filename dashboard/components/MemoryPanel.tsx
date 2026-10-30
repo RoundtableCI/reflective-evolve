@@ -6,20 +6,20 @@ import type { InheritedEntry } from "@/lib/events";
 import type { RunState } from "@/lib/runState";
 import { TierBadge } from "./ui";
 
-// memory.retrieved carries no kind, so Avoid comes from the registry entry when we have it.
+// docs/02 has no kind on memory.retrieved, so fall back to the registry entry for older recordings.
 const isAvoid = (entry: InheritedEntry) =>
-  entryById(entry.entry_id)?.kind === "regression" || /^avoid/i.test(entry.summary);
+  (entry.kind ?? entryById(entry.entry_id)?.kind) === "regression" || /^avoid/i.test(entry.summary);
 
 function Item({ entry }: { entry: InheritedEntry }) {
   const [open, setOpen] = useState(false);
   const hypothesis = entryById(entry.entry_id)?.hypothesis;
   return (
-    <button type="button" className="mem-item" aria-expanded={open} onClick={() => setOpen(!open)} title={hypothesis}>
+    <button type="button" className="mem-item" aria-expanded={open} onClick={() => setOpen(!open)} title={hypothesis ?? entry.summary}>
       <span className="mem-item-top">
         <TierBadge tier={entry.tier} />
         <span className="notice">{entry.confidence.toFixed(2)}</span>
       </span>
-      <p>{entry.summary}</p>
+      <p className={open ? undefined : "mem-summary"}>{entry.summary}</p>
       {open && hypothesis ? <p className="notice">{hypothesis}</p> : null}
       <span className="meter" style={{ display: "block" }} aria-label={`Confidence ${entry.confidence.toFixed(2)}`}>
         <i style={{ width: `${entry.confidence * 100}%` }} />
@@ -60,11 +60,6 @@ export function MemoryPanel({ run }: { run: RunState }) {
         </h2>
         {avoid.length ? avoid.map((entry) => <Item key={entry.entry_id} entry={entry} />) : <p className="notice">No failures on record for this task.</p>}
       </section>
-      {run.tokenBudget ? (
-        <section className="side-section">
-          <p className="notice">Token budget {run.tokenBudget}</p>
-        </section>
-      ) : null}
     </aside>
   );
 }

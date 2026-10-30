@@ -126,7 +126,7 @@ export function RunsProvider({ children }: { children: React.ReactNode }) {
     const stream = new EventSource(`${BRIDGE_URL}/events`);
     source.current = stream;
     stream.onopen = () => setLive("on");
-    // EventSource reconnects by itself. The bridge has no replay, so gaps are possible.
+    // EventSource reconnects by itself, and the bridge then resends its history. The reducer tolerates that.
     stream.onerror = () => setLive("lost");
     stream.onmessage = (message) => {
       let event: RunEvent;
@@ -155,10 +155,11 @@ export function RunsProvider({ children }: { children: React.ReactNode }) {
 
   const sourceOf = useCallback(
     (id: string): Source => {
-      if (liveRuns.includes(id)) return "live";
+      // Offline agent runs reach us over the same stream, and their hashes are not real.
+      if (liveRuns.includes(id)) return runs[id]?.baked ? "baked" : "live";
       return bakedRun(id)?.provenance === "replay" ? "replay" : "baked";
     },
-    [liveRuns],
+    [liveRuns, runs],
   );
 
   const value = useMemo<Store>(

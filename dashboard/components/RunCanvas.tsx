@@ -35,7 +35,7 @@ function Handles() {
 }
 
 function RunNodeCard({ data }: NodeProps<Node<RunNodeData>>) {
-  const { node, state, small, selected, onSelect } = data;
+  const { node, state, small, kept, selected, onSelect } = data;
   const version = node.role === "generate" || node.role === "revise" ? node.version : null;
   const title = small ? SHORT_LABEL[node.role] ?? node.version : (version ?? node.label);
   return (
@@ -50,7 +50,7 @@ function RunNodeCard({ data }: NodeProps<Node<RunNodeData>>) {
         data-state={state}
         data-size={small ? "small" : undefined}
         aria-pressed={selected}
-        aria-label={`${node.label}, ${node.status}${node.total !== undefined ? `, score ${node.total}` : ""}`}
+        aria-label={`${node.label}, ${node.status}${node.total !== undefined ? `, score ${node.total}` : ""}${kept ? `, regression, ${kept} was kept` : ""}`}
         onClick={() => onSelect(node.id)}
       >
         <span className="rn-role">
@@ -59,7 +59,10 @@ function RunNodeCard({ data }: NodeProps<Node<RunNodeData>>) {
           {node.status === "failed" ? <Glyph name="cross" size={11} /> : null}
         </span>
         {node.total !== undefined ? (
-          <span className="rn-total">{node.total}</span>
+          <span className="rn-total">
+            {node.total}
+            {kept ? <span className="rn-kept">kept {kept}</span> : null}
+          </span>
         ) : (
           <span className="rn-main">{title}</span>
         )}
@@ -71,8 +74,8 @@ function RunNodeCard({ data }: NodeProps<Node<RunNodeData>>) {
 function MirrorNode() {
   return (
     <div className="mirror-node">
-      <span className="above">GENERATOR</span>
-      <span className="below">INDEPENDENT CRITIC</span>
+      <span className="above">WRITES THE CODE</span>
+      <span className="below">REVIEWS THE CODE</span>
     </div>
   );
 }

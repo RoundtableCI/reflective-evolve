@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { playFlood } from "@/lib/flood";
+import { DAYBREAK } from "@/lib/daybreak";
+import { floodTone, type Palette } from "@/lib/palettes";
 
 // How long the new page gets to paint under the water, and the most we wait for the route.
 const SETTLE_MS = 140;
@@ -12,6 +14,15 @@ const ROUTE_TIMEOUT_MS = 2500;
 type Flood = (href: string, x: number, y: number) => void;
 
 const Context = createContext<Flood | null>(null);
+const ToneContext = createContext<React.MutableRefObject<Palette> | null>(null);
+
+// The screen that starts the transition names its colours. Links anywhere inside it then use them.
+export function useFloodPalette(palette: Palette) {
+  const tone = useContext(ToneContext);
+  useEffect(() => {
+    if (tone) tone.current = palette;
+  }, [tone, palette]);
+}
 
 // Lives in the root layout: the canvas has to survive the route change it is covering.
 export function FloodProvider({ children }: { children: React.ReactNode }) {
@@ -19,6 +30,7 @@ export function FloodProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const canvas = useRef<HTMLCanvasElement>(null);
   const arrived = useRef<(() => void) | null>(null);
+  const tone = useRef<Palette>(DAYBREAK[0].palette);
   const [active, setActive] = useState(false);
 
   useEffect(() => {
@@ -46,6 +58,7 @@ export function FloodProvider({ children }: { children: React.ReactNode }) {
             router.push(href);
           }),
         () => setActive(false),
+        floodTone(tone.current),
       );
       if (!played) {
         setActive(false);
@@ -57,7 +70,7 @@ export function FloodProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <Context.Provider value={flood}>
-      {children}
+      <ToneContext.Provider value={tone}>{children}</ToneContext.Provider>
       <canvas ref={canvas} className="flood" data-active={active} aria-hidden="true" />
     </Context.Provider>
   );

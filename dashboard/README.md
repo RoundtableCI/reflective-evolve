@@ -17,7 +17,7 @@ Works with no backend. It ships with three sample runs that replay on a timer.
 | `npm run typecheck` | TypeScript |
 | `npm run lint` | ESLint |
 | `node mock/generate.mjs` | Rebuilds `mock/baked.json` (needs Python on PATH) |
-| `node scripts/mock-bridge.mjs` | Local stand-in for the bridge on :8787 |
+| `node scripts/mock-bridge.mjs [events.jsonl ...]` | Local stand-in for the bridge on :8787. Pass `runs/<run_id>/events.jsonl` paths to replay real agent runs instead of a baked one |
 
 ## Live mode
 
@@ -41,7 +41,6 @@ Everything in `mock/` is synthetic and renders as `baked`, with no links on its 
 | `components/Story.tsx`, `app/styles/story.css` | The landing: one fixed stage where scroll plays each beat in place |
 | `lib/flood.ts`, `components/Flood.tsx` | The water transition out of the landing page. Provider sits in the root layout so it survives the route change |
 | `app/(landing)` | Landing page, the only place with Lenis |
-| `app/(landing)/iterations` | Three hero directions to compare. Delete once one is chosen |
 | `app/(app)` | The six screens |
 
 ## Third-party libraries

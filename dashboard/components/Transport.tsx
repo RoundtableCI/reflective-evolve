@@ -7,14 +7,14 @@ const SPEEDS = [2, 4, 8];
 
 // Replay controls for a recorded or baked run. Live runs have nothing to rewind.
 export function Transport({ runId }: { runId: string }) {
-  const { playback, restart, pause, resume, setSpeed, sourceOf } = useRuns();
-  if (sourceOf(runId) === "live") return null;
+  const { playback, restart, pause, resume, setSpeed, liveRuns } = useRuns();
+  if (liveRuns.includes(runId)) return null;
 
   const current = playback.runId === runId;
   const inProgress = current && playback.position < playback.length;
 
   return (
-    <div className="canvas-transport frost">
+    <div className="canvas-transport">
       {inProgress ? (
         <button type="button" className="btn" onClick={playback.playing ? pause : resume}>
           <Glyph name={playback.playing ? "pause" : "play"} />
