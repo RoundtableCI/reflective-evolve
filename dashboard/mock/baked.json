@@ -1,0 +1,2891 @@
+{
+ "generated_for": 1793350000000,
+ "runs": [
+  {
+   "id": "run-a-lru",
+   "title": "Agent A, lru-cache",
+   "task": "lru-cache",
+   "agent": "agentA",
+   "provenance": "baked",
+   "findings": {
+    "V1": [
+     {
+      "severity": "high",
+      "issue": "put raises IndexError when capacity is 0",
+      "suggested_fix": "Return before touching order when capacity is 0"
+     },
+     {
+      "severity": "high",
+      "issue": "Updating an existing key evicts another entry and duplicates it in order",
+      "suggested_fix": "Branch on key presence before the capacity check"
+     },
+     {
+      "severity": "medium",
+      "issue": "get cannot tell a stored None from a miss",
+      "suggested_fix": "Accept a default argument"
+     }
+    ],
+    "V2": [
+     {
+      "severity": "medium",
+      "issue": "order.remove makes get and put O(n)",
+      "suggested_fix": "Use OrderedDict.move_to_end"
+     },
+     {
+      "severity": "low",
+      "issue": "Two structures can drift apart if a call raises midway",
+      "suggested_fix": "Keep one source of truth"
+     }
+    ]
+   },
+   "models": {
+    "generator": "Qwen/Qwen2.5-Coder-32B-Instruct",
+    "critic": "deepseek-ai/DeepSeek-R1"
+   },
+   "events": [
+    {
+     "ts": 1793339740000,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "run.started",
+     "data": {
+      "task_signature": "lru-cache",
+      "memory_enabled": false
+     }
+    },
+    {
+     "ts": 1793339740120,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "generate-V1",
+      "parent_id": null,
+      "role": "generate",
+      "version": "V1",
+      "label": "Generate V1"
+     }
+    },
+    {
+     "ts": 1793339740320,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "generate-V1",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339749320,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "generate-V1",
+      "status": "done",
+      "duration_ms": 9000
+     }
+    },
+    {
+     "ts": 1793339749440,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "score-V1",
+      "parent_id": "generate-V1",
+      "role": "score",
+      "version": "V1",
+      "label": "Score V1"
+     }
+    },
+    {
+     "ts": 1793339749640,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V1",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339751740,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V1",
+      "status": "done",
+      "duration_ms": 2100,
+      "scores": [
+       70,
+       40,
+       60,
+       55
+      ],
+      "total": 5725
+     }
+    },
+    {
+     "ts": 1793339751860,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "critique-V1",
+      "parent_id": "score-V1",
+      "role": "critique",
+      "version": "V1",
+      "label": "Critique V1"
+     }
+    },
+    {
+     "ts": 1793339752060,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "critique-V1",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339760660,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "critique-V1",
+      "status": "done",
+      "duration_ms": 8600
+     }
+    },
+    {
+     "ts": 1793339760780,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "revise-V2",
+      "parent_id": "critique-V1",
+      "role": "revise",
+      "version": "V2",
+      "label": "Revise to V2"
+     }
+    },
+    {
+     "ts": 1793339760980,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "revise-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339771680,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "revise-V2",
+      "status": "done",
+      "duration_ms": 10700
+     }
+    },
+    {
+     "ts": 1793339771800,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "score-V2",
+      "parent_id": "revise-V2",
+      "role": "score",
+      "version": "V2",
+      "label": "Score V2"
+     }
+    },
+    {
+     "ts": 1793339772000,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339774340,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V2",
+      "status": "done",
+      "duration_ms": 2340,
+      "scores": [
+       92,
+       75,
+       60,
+       70
+      ],
+      "total": 7880
+     }
+    },
+    {
+     "ts": 1793339774500,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "diff.ready",
+     "data": {
+      "from": "V1",
+      "to": "V2",
+      "unified_diff": "--- V1/lru-cache.py\n+++ V2/lru-cache.py\n@@ -1,18 +1,24 @@\n class LRUCache:\n     def __init__(self, capacity):\n+        if capacity < 0:\n+            raise ValueError(\"capacity must be >= 0\")\n         self.capacity = capacity\n         self.items = {}\n         self.order = []\n \n-    def get(self, key):\n+    def get(self, key, default=None):\n         if key not in self.items:\n-            return None\n+            return default\n         self.order.remove(key)\n         self.order.append(key)\n         return self.items[key]\n \n     def put(self, key, value):\n-        if len(self.items) >= self.capacity:\n+        if self.capacity == 0:\n+            return\n+        if key in self.items:\n+            self.order.remove(key)\n+        elif len(self.items) >= self.capacity:\n             oldest = self.order.pop(0)\n             del self.items[oldest]\n         self.items[key] = value\n",
+      "changelog": [
+       "Reject negative capacity in the constructor",
+       "Return early from put when capacity is 0",
+       "Refresh recency on update instead of evicting",
+       "Add a default argument to get"
+      ]
+     }
+    },
+    {
+     "ts": 1793339774620,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "prove-V2",
+      "parent_id": "score-V2",
+      "role": "prove",
+      "version": "V2",
+      "label": "Prove V1 to V2"
+     }
+    },
+    {
+     "ts": 1793339774660,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "proof.started",
+     "data": {
+      "from": "V1",
+      "to": "V2"
+     }
+    },
+    {
+     "ts": 1793339774860,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "prove-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339796560,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "prove-V2",
+      "status": "done",
+      "duration_ms": 21700
+     }
+    },
+    {
+     "ts": 1793339796600,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "proof.done",
+     "data": {
+      "from": "V1",
+      "to": "V2",
+      "proof_hash": "0x9874ecb78cbbb1eb25d3ad01c74b4f712da62ac0dae8215e73ad3e87a83ff48c",
+      "proving_ms": 21700,
+      "verified_locally": true
+     }
+    },
+    {
+     "ts": 1793339796720,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "pin-V2",
+      "parent_id": "prove-V2",
+      "role": "pin",
+      "version": "V2",
+      "label": "Pin to IPFS"
+     }
+    },
+    {
+     "ts": 1793339796920,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "pin-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339798220,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "pin-V2",
+      "status": "done",
+      "duration_ms": 1300
+     }
+    },
+    {
+     "ts": 1793339798260,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "ipfs.pinned",
+     "data": {
+      "entry_id": "0xe60161c0615854dd49b92be81152900ceadddb4ed070ed78d2153ef5ccb25043",
+      "cid": "bafkreigbbabyu5jzlirsqmk53oqqnysv6vmsqdgbbabyu5jzlirsqmk53o",
+      "gateway_url": ""
+     }
+    },
+    {
+     "ts": 1793339798380,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "submit-V2",
+      "parent_id": "pin-V2",
+      "role": "submit",
+      "version": "V2",
+      "label": "Submit on Sepolia"
+     }
+    },
+    {
+     "ts": 1793339798580,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "submit-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339798880,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "chain.tx",
+     "data": {
+      "entry_id": "0xe60161c0615854dd49b92be81152900ceadddb4ed070ed78d2153ef5ccb25043",
+      "tx": "0xbeb7e73857ad6aa9e16d098346fa1ae24142668e1b31add7b33a19da3ac55baf",
+      "status": "pending",
+      "etherscan_url": ""
+     }
+    },
+    {
+     "ts": 1793339811280,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "chain.tx",
+     "data": {
+      "entry_id": "0xe60161c0615854dd49b92be81152900ceadddb4ed070ed78d2153ef5ccb25043",
+      "tx": "0xbeb7e73857ad6aa9e16d098346fa1ae24142668e1b31add7b33a19da3ac55baf",
+      "status": "confirmed",
+      "block": 7421811,
+      "etherscan_url": ""
+     }
+    },
+    {
+     "ts": 1793339811340,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "submit-V2",
+      "status": "done",
+      "duration_ms": 12700
+     }
+    },
+    {
+     "ts": 1793339811400,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "chain.verified",
+     "data": {
+      "entry_id": "0xe60161c0615854dd49b92be81152900ceadddb4ed070ed78d2153ef5ccb25043",
+      "verifier_ok": true,
+      "reward_wei": "1000000000000000",
+      "tier": "candidate"
+     }
+    },
+    {
+     "ts": 1793339811520,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "critique-V2",
+      "parent_id": "score-V2",
+      "role": "critique",
+      "version": "V2",
+      "label": "Critique V2"
+     }
+    },
+    {
+     "ts": 1793339811720,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "critique-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339821220,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "critique-V2",
+      "status": "done",
+      "duration_ms": 9500
+     }
+    },
+    {
+     "ts": 1793339821340,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "revise-V3",
+      "parent_id": "critique-V2",
+      "role": "revise",
+      "version": "V3",
+      "label": "Revise to V3"
+     }
+    },
+    {
+     "ts": 1793339821540,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "revise-V3",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339833940,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "revise-V3",
+      "status": "done",
+      "duration_ms": 12400
+     }
+    },
+    {
+     "ts": 1793339834060,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "score-V3",
+      "parent_id": "revise-V3",
+      "role": "score",
+      "version": "V3",
+      "label": "Score V3"
+     }
+    },
+    {
+     "ts": 1793339834260,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V3",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339836840,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V3",
+      "status": "done",
+      "duration_ms": 2580,
+      "scores": [
+       100,
+       90,
+       72,
+       82
+      ],
+      "total": 9010
+     }
+    },
+    {
+     "ts": 1793339837000,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "diff.ready",
+     "data": {
+      "from": "V2",
+      "to": "V3",
+      "unified_diff": "--- V2/lru-cache.py\n+++ V3/lru-cache.py\n@@ -1,25 +1,24 @@\n+from collections import OrderedDict\n+\n+\n class LRUCache:\n     def __init__(self, capacity):\n         if capacity < 0:\n             raise ValueError(\"capacity must be >= 0\")\n         self.capacity = capacity\n-        self.items = {}\n-        self.order = []\n+        self.items = OrderedDict()\n \n     def get(self, key, default=None):\n         if key not in self.items:\n             return default\n-        self.order.remove(key)\n-        self.order.append(key)\n+        self.items.move_to_end(key)\n         return self.items[key]\n \n     def put(self, key, value):\n         if self.capacity == 0:\n             return\n         if key in self.items:\n-            self.order.remove(key)\n+            self.items.move_to_end(key)\n         elif len(self.items) >= self.capacity:\n-            oldest = self.order.pop(0)\n-            del self.items[oldest]\n+            self.items.popitem(last=False)\n         self.items[key] = value\n-        self.order.append(key)\n",
+      "changelog": [
+       "Replace the dict and list pair with OrderedDict",
+       "Make get and put O(1)"
+      ]
+     }
+    },
+    {
+     "ts": 1793339837120,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "prove-V3",
+      "parent_id": "score-V3",
+      "role": "prove",
+      "version": "V3",
+      "label": "Prove V2 to V3"
+     }
+    },
+    {
+     "ts": 1793339837160,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "proof.started",
+     "data": {
+      "from": "V2",
+      "to": "V3"
+     }
+    },
+    {
+     "ts": 1793339837360,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "prove-V3",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339862360,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "prove-V3",
+      "status": "done",
+      "duration_ms": 25000
+     }
+    },
+    {
+     "ts": 1793339862400,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "proof.done",
+     "data": {
+      "from": "V2",
+      "to": "V3",
+      "proof_hash": "0xdae7e51a926b0c8038d5f23c4e3f92e39517a7479ed791fa53a112d3ff2f1869",
+      "proving_ms": 25000,
+      "verified_locally": true
+     }
+    },
+    {
+     "ts": 1793339862520,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "pin-V3",
+      "parent_id": "prove-V3",
+      "role": "pin",
+      "version": "V3",
+      "label": "Pin to IPFS"
+     }
+    },
+    {
+     "ts": 1793339862720,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "pin-V3",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339864020,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "pin-V3",
+      "status": "done",
+      "duration_ms": 1300
+     }
+    },
+    {
+     "ts": 1793339864060,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "ipfs.pinned",
+     "data": {
+      "entry_id": "0x78336600a629b5f3e337c742c9cdbadc6736722e1d51a8dab9e9f87d31994fde",
+      "cid": "bafkreiytgagjvtdxhcjn24hwso5ri2zjy5rzp6ytgagjvtdxhcjn24hwso",
+      "gateway_url": ""
+     }
+    },
+    {
+     "ts": 1793339864180,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "submit-V3",
+      "parent_id": "pin-V3",
+      "role": "submit",
+      "version": "V3",
+      "label": "Submit on Sepolia"
+     }
+    },
+    {
+     "ts": 1793339864380,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "submit-V3",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339864680,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "chain.tx",
+     "data": {
+      "entry_id": "0x78336600a629b5f3e337c742c9cdbadc6736722e1d51a8dab9e9f87d31994fde",
+      "tx": "0x1a032345eab3a84e65fc33802adef2fffeaf34f35c0399b28d4e3299dff7154e",
+      "status": "pending",
+      "etherscan_url": ""
+     }
+    },
+    {
+     "ts": 1793339877080,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "chain.tx",
+     "data": {
+      "entry_id": "0x78336600a629b5f3e337c742c9cdbadc6736722e1d51a8dab9e9f87d31994fde",
+      "tx": "0x1a032345eab3a84e65fc33802adef2fffeaf34f35c0399b28d4e3299dff7154e",
+      "status": "confirmed",
+      "block": 7421822,
+      "etherscan_url": ""
+     }
+    },
+    {
+     "ts": 1793339877140,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "submit-V3",
+      "status": "done",
+      "duration_ms": 12700
+     }
+    },
+    {
+     "ts": 1793339877200,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "chain.verified",
+     "data": {
+      "entry_id": "0x78336600a629b5f3e337c742c9cdbadc6736722e1d51a8dab9e9f87d31994fde",
+      "verifier_ok": true,
+      "reward_wei": "1000000000000000",
+      "tier": "candidate"
+     }
+    },
+    {
+     "ts": 1793339877600,
+     "run_id": "run-a-lru",
+     "agent_id": "agentA",
+     "type": "run.finished",
+     "data": {
+      "final_version": "V3",
+      "scores_by_version": {
+       "V1": [
+        70,
+        40,
+        60,
+        55
+       ],
+       "V2": [
+        92,
+        75,
+        60,
+        70
+       ],
+       "V3": [
+        100,
+        90,
+        72,
+        82
+       ]
+      },
+      "total_gain": 3285
+     }
+    }
+   ]
+  },
+  {
+   "id": "run-b-ttl-on",
+   "title": "Agent B, ttl-cache, memory on",
+   "task": "ttl-cache",
+   "agent": "agentB",
+   "provenance": "baked",
+   "findings": {
+    "V1": [
+     {
+      "severity": "medium",
+      "issue": "ttl of 0 or below is accepted silently",
+      "suggested_fix": "Validate ttl in the constructor"
+     },
+     {
+      "severity": "medium",
+      "issue": "A key expiring exactly at the boundary is still returned",
+      "suggested_fix": "Compare with >="
+     },
+     {
+      "severity": "low",
+      "issue": "Expired entries hold capacity until read",
+      "suggested_fix": "Sweep expired keys on write"
+     }
+    ],
+    "V2": [
+     {
+      "severity": "low",
+      "issue": "Reads may hold expired neighbours in memory",
+      "suggested_fix": "Sweep on read as well"
+     }
+    ]
+   },
+   "models": {
+    "generator": "Qwen/Qwen2.5-Coder-32B-Instruct",
+    "critic": "deepseek-ai/DeepSeek-R1"
+   },
+   "events": [
+    {
+     "ts": 1793339920000,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "run.started",
+     "data": {
+      "task_signature": "ttl-cache",
+      "memory_enabled": true
+     }
+    },
+    {
+     "ts": 1793339921400,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "memory.retrieved",
+     "data": {
+      "entries": [
+       {
+        "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
+        "cid": "bafkreir7sq4gkqctgsaduw4e27634j5nv6r2gir7sq4gkqctgsaduw4e27",
+        "tier": "canonical",
+        "confidence": 1,
+        "summary": "Guard capacity 0 before insertion"
+       },
+       {
+        "entry_id": "0x18d9e9e96dee9137bcace7e1fb81d99e364acb46d3dffa8bf7d776380153c0e8",
+        "cid": "bafkreiyzjjnorx4mhb3bz6wklgt72lxxwybtaiyzjjnorx4mhb3bz6wklg",
+        "tier": "validated",
+        "confidence": 1,
+        "summary": "Let callers pass a default to get"
+       },
+       {
+        "entry_id": "0xafd76f080910b92e0e4889170657142a76316569f04673e0980525cc744d516b",
+        "cid": "bafkreipxpijqzooijxgxukwrfjqgtayffmunrlpxpijqzooijxgxukwrfj",
+        "tier": "validated",
+        "confidence": 1,
+        "summary": "Use a monotonic clock for time windows"
+       },
+       {
+        "entry_id": "0xe02f8588e7894e1fb42d672e3c21fb1b4b4fcf0cec1757bedc8a1b9892a6338b",
+        "cid": "bafkreiapfihjo7unho4b33lppmmxx64k3ysgtlapfihjo7unho4b33lppm",
+        "tier": "candidate",
+        "confidence": 0.5,
+        "summary": "Avoid scans on the hot path"
+       }
+      ],
+      "token_budget": 800
+     }
+    },
+    {
+     "ts": 1793339921520,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "generate-V1",
+      "parent_id": null,
+      "role": "generate",
+      "version": "V1",
+      "label": "Generate V1"
+     }
+    },
+    {
+     "ts": 1793339921720,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "generate-V1",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339930720,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "generate-V1",
+      "status": "done",
+      "duration_ms": 9000
+     }
+    },
+    {
+     "ts": 1793339930840,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "score-V1",
+      "parent_id": "generate-V1",
+      "role": "score",
+      "version": "V1",
+      "label": "Score V1"
+     }
+    },
+    {
+     "ts": 1793339931040,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V1",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339933140,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V1",
+      "status": "done",
+      "duration_ms": 2100,
+      "scores": [
+       88,
+       80,
+       62,
+       71
+      ],
+      "total": 7915
+     }
+    },
+    {
+     "ts": 1793339933260,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "critique-V1",
+      "parent_id": "score-V1",
+      "role": "critique",
+      "version": "V1",
+      "label": "Critique V1"
+     }
+    },
+    {
+     "ts": 1793339933460,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "critique-V1",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339942060,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "critique-V1",
+      "status": "done",
+      "duration_ms": 8600
+     }
+    },
+    {
+     "ts": 1793339942180,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "revise-V2",
+      "parent_id": "critique-V1",
+      "role": "revise",
+      "version": "V2",
+      "label": "Revise to V2"
+     }
+    },
+    {
+     "ts": 1793339942380,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "revise-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339953080,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "revise-V2",
+      "status": "done",
+      "duration_ms": 10700
+     }
+    },
+    {
+     "ts": 1793339953200,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "score-V2",
+      "parent_id": "revise-V2",
+      "role": "score",
+      "version": "V2",
+      "label": "Score V2"
+     }
+    },
+    {
+     "ts": 1793339953400,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339955740,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V2",
+      "status": "done",
+      "duration_ms": 2340,
+      "scores": [
+       100,
+       90,
+       66,
+       78
+      ],
+      "total": 8860
+     }
+    },
+    {
+     "ts": 1793339955900,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "diff.ready",
+     "data": {
+      "from": "V1",
+      "to": "V2",
+      "unified_diff": "--- V1/ttl-cache.py\n+++ V2/ttl-cache.py\n@@ -5,15 +5,21 @@\n     def __init__(self, capacity, ttl):\n         if capacity < 0:\n             raise ValueError(\"capacity must be >= 0\")\n+        if ttl <= 0:\n+            raise ValueError(\"ttl must be > 0\")\n         self.capacity = capacity\n         self.ttl = ttl\n         self.items = {}\n+\n+    def _evict_expired(self, now):\n+        for key in [k for k, (_, exp) in self.items.items() if now >= exp]:\n+            del self.items[key]\n \n     def get(self, key, default=None):\n         if key not in self.items:\n             return default\n         value, expires = self.items[key]\n-        if time.monotonic() > expires:\n+        if time.monotonic() >= expires:\n             del self.items[key]\n             return default\n         return value\n@@ -21,6 +27,8 @@\n     def put(self, key, value):\n         if self.capacity == 0:\n             return\n+        now = time.monotonic()\n+        self._evict_expired(now)\n         if key not in self.items and len(self.items) >= self.capacity:\n             self.items.pop(next(iter(self.items)))\n-        self.items[key] = (value, time.monotonic() + self.ttl)\n+        self.items[key] = (value, now + self.ttl)\n",
+      "changelog": [
+       "Validate ttl in the constructor",
+       "Treat the expiry boundary as expired",
+       "Sweep expired keys on put"
+      ]
+     }
+    },
+    {
+     "ts": 1793339956020,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "prove-V2",
+      "parent_id": "score-V2",
+      "role": "prove",
+      "version": "V2",
+      "label": "Prove V1 to V2"
+     }
+    },
+    {
+     "ts": 1793339956060,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "proof.started",
+     "data": {
+      "from": "V1",
+      "to": "V2"
+     }
+    },
+    {
+     "ts": 1793339956260,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "prove-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339977960,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "prove-V2",
+      "status": "done",
+      "duration_ms": 21700
+     }
+    },
+    {
+     "ts": 1793339978000,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "proof.done",
+     "data": {
+      "from": "V1",
+      "to": "V2",
+      "proof_hash": "0x1b89b965567f1bef12c475af344d140d931cc453420a9c3c316a16d2e3265844",
+      "proving_ms": 21700,
+      "verified_locally": true
+     }
+    },
+    {
+     "ts": 1793339978120,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "pin-V2",
+      "parent_id": "prove-V2",
+      "role": "pin",
+      "version": "V2",
+      "label": "Pin to IPFS"
+     }
+    },
+    {
+     "ts": 1793339978320,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "pin-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339979620,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "pin-V2",
+      "status": "done",
+      "duration_ms": 1300
+     }
+    },
+    {
+     "ts": 1793339979660,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "ipfs.pinned",
+     "data": {
+      "entry_id": "0x6b3023b55fb418dc578f7d4d48505a7791cc7422abf14fcd54fb06a77ec45c7e",
+      "cid": "bafkreilqdv7uy4xp5niq2xrmuclrpnu3gh6e46lqdv7uy4xp5niq2xrmuc",
+      "gateway_url": ""
+     }
+    },
+    {
+     "ts": 1793339979780,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "submit-V2",
+      "parent_id": "pin-V2",
+      "role": "submit",
+      "version": "V2",
+      "label": "Submit on Sepolia"
+     }
+    },
+    {
+     "ts": 1793339979980,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "submit-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339980280,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "chain.tx",
+     "data": {
+      "entry_id": "0x6b3023b55fb418dc578f7d4d48505a7791cc7422abf14fcd54fb06a77ec45c7e",
+      "tx": "0xd7758f377b6a195f188cddeaa70a4205eb5475a8f9e3e1697ec35bfb404fdc45",
+      "status": "pending",
+      "etherscan_url": ""
+     }
+    },
+    {
+     "ts": 1793339992680,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "chain.tx",
+     "data": {
+      "entry_id": "0x6b3023b55fb418dc578f7d4d48505a7791cc7422abf14fcd54fb06a77ec45c7e",
+      "tx": "0xd7758f377b6a195f188cddeaa70a4205eb5475a8f9e3e1697ec35bfb404fdc45",
+      "status": "confirmed",
+      "block": 7421811,
+      "etherscan_url": ""
+     }
+    },
+    {
+     "ts": 1793339992740,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "submit-V2",
+      "status": "done",
+      "duration_ms": 12700
+     }
+    },
+    {
+     "ts": 1793339992800,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "chain.verified",
+     "data": {
+      "entry_id": "0x6b3023b55fb418dc578f7d4d48505a7791cc7422abf14fcd54fb06a77ec45c7e",
+      "verifier_ok": true,
+      "reward_wei": "1000000000000000",
+      "tier": "candidate"
+     }
+    },
+    {
+     "ts": 1793339992920,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "critique-V2",
+      "parent_id": "score-V2",
+      "role": "critique",
+      "version": "V2",
+      "label": "Critique V2"
+     }
+    },
+    {
+     "ts": 1793339993120,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "critique-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793340002620,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "critique-V2",
+      "status": "done",
+      "duration_ms": 9500
+     }
+    },
+    {
+     "ts": 1793340002740,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "revise-V3",
+      "parent_id": "critique-V2",
+      "role": "revise",
+      "version": "V3",
+      "label": "Revise to V3"
+     }
+    },
+    {
+     "ts": 1793340002940,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "revise-V3",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793340015340,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "revise-V3",
+      "status": "done",
+      "duration_ms": 12400
+     }
+    },
+    {
+     "ts": 1793340015460,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "score-V3",
+      "parent_id": "revise-V3",
+      "role": "score",
+      "version": "V3",
+      "label": "Score V3"
+     }
+    },
+    {
+     "ts": 1793340015660,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V3",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793340018240,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V3",
+      "status": "done",
+      "duration_ms": 2580,
+      "scores": [
+       100,
+       85,
+       58,
+       74
+      ],
+      "total": 8530
+     }
+    },
+    {
+     "ts": 1793340018400,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "diff.ready",
+     "data": {
+      "from": "V2",
+      "to": "V3",
+      "unified_diff": "--- V2/ttl-cache.py\n+++ V3/ttl-cache.py\n@@ -16,13 +16,10 @@\n             del self.items[key]\n \n     def get(self, key, default=None):\n+        self._evict_expired(time.monotonic())\n         if key not in self.items:\n             return default\n-        value, expires = self.items[key]\n-        if time.monotonic() >= expires:\n-            del self.items[key]\n-            return default\n-        return value\n+        return self.items[key][0]\n \n     def put(self, key, value):\n         if self.capacity == 0:\n",
+      "changelog": [
+       "Sweep expired keys on every get"
+      ]
+     }
+    },
+    {
+     "ts": 1793340018480,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "regression.recorded",
+     "data": {
+      "from": "V2",
+      "to": "V3",
+      "reason": "Sweeping on every read dropped efficiency and broke two stale-read tests",
+      "entry_id": "0x4ae27d7db3bc4d6aba74b4cc4d15056eb038892407aab4e690d30ada65393d4f"
+     }
+    },
+    {
+     "ts": 1793340018880,
+     "run_id": "run-b-ttl-on",
+     "agent_id": "agentB",
+     "type": "run.finished",
+     "data": {
+      "final_version": "V2",
+      "scores_by_version": {
+       "V1": [
+        88,
+        80,
+        62,
+        71
+       ],
+       "V2": [
+        100,
+        90,
+        66,
+        78
+       ],
+       "V3": [
+        100,
+        85,
+        58,
+        74
+       ]
+      },
+      "total_gain": 945
+     }
+    }
+   ]
+  },
+  {
+   "id": "run-b-ttl-off",
+   "title": "Agent B, ttl-cache, memory off",
+   "task": "ttl-cache",
+   "agent": "agentB",
+   "provenance": "baked",
+   "findings": {
+    "V1": [
+     {
+      "severity": "high",
+      "issue": "put raises StopIteration when capacity is 0",
+      "suggested_fix": "Return before evicting when capacity is 0"
+     },
+     {
+      "severity": "high",
+      "issue": "Updating a known key evicts another entry at capacity",
+      "suggested_fix": "Only evict for new keys"
+     },
+     {
+      "severity": "medium",
+      "issue": "time.time can jump, so entries expire early or late",
+      "suggested_fix": "Use time.monotonic"
+     }
+    ]
+   },
+   "models": {
+    "generator": "Qwen/Qwen2.5-Coder-32B-Instruct",
+    "critic": "deepseek-ai/DeepSeek-R1"
+   },
+   "events": [
+    {
+     "ts": 1793339980000,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "run.started",
+     "data": {
+      "task_signature": "ttl-cache",
+      "memory_enabled": false
+     }
+    },
+    {
+     "ts": 1793339980120,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "generate-V1",
+      "parent_id": null,
+      "role": "generate",
+      "version": "V1",
+      "label": "Generate V1"
+     }
+    },
+    {
+     "ts": 1793339980320,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "generate-V1",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339989320,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "generate-V1",
+      "status": "done",
+      "duration_ms": 9000
+     }
+    },
+    {
+     "ts": 1793339989440,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "score-V1",
+      "parent_id": "generate-V1",
+      "role": "score",
+      "version": "V1",
+      "label": "Score V1"
+     }
+    },
+    {
+     "ts": 1793339989640,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V1",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793339991740,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V1",
+      "status": "done",
+      "duration_ms": 2100,
+      "scores": [
+       64,
+       35,
+       62,
+       52
+      ],
+      "total": 5320
+     }
+    },
+    {
+     "ts": 1793339991860,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "critique-V1",
+      "parent_id": "score-V1",
+      "role": "critique",
+      "version": "V1",
+      "label": "Critique V1"
+     }
+    },
+    {
+     "ts": 1793339992060,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "critique-V1",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793340000660,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "critique-V1",
+      "status": "done",
+      "duration_ms": 8600
+     }
+    },
+    {
+     "ts": 1793340000780,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "revise-V2",
+      "parent_id": "critique-V1",
+      "role": "revise",
+      "version": "V2",
+      "label": "Revise to V2"
+     }
+    },
+    {
+     "ts": 1793340000980,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "revise-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793340011680,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "revise-V2",
+      "status": "done",
+      "duration_ms": 10700
+     }
+    },
+    {
+     "ts": 1793340011800,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "score-V2",
+      "parent_id": "revise-V2",
+      "role": "score",
+      "version": "V2",
+      "label": "Score V2"
+     }
+    },
+    {
+     "ts": 1793340012000,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793340014340,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "score-V2",
+      "status": "done",
+      "duration_ms": 2340,
+      "scores": [
+       90,
+       72,
+       64,
+       68
+      ],
+      "total": 7740
+     }
+    },
+    {
+     "ts": 1793340014500,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "diff.ready",
+     "data": {
+      "from": "V1",
+      "to": "V2",
+      "unified_diff": "--- V1/ttl-cache.py\n+++ V2/ttl-cache.py\n@@ -3,18 +3,24 @@\n \n class TTLCache:\n     def __init__(self, capacity, ttl):\n+        if capacity < 0:\n+            raise ValueError(\"capacity must be >= 0\")\n         self.capacity = capacity\n         self.ttl = ttl\n         self.items = {}\n \n-    def get(self, key):\n-        if key in self.items:\n-            value, expires = self.items[key]\n-            if time.time() < expires:\n-                return value\n-        return None\n+    def get(self, key, default=None):\n+        if key not in self.items:\n+            return default\n+        value, expires = self.items[key]\n+        if time.monotonic() >= expires:\n+            del self.items[key]\n+            return default\n+        return value\n \n     def put(self, key, value):\n-        if len(self.items) >= self.capacity:\n+        if self.capacity == 0:\n+            return\n+        if key not in self.items and len(self.items) >= self.capacity:\n             self.items.pop(next(iter(self.items)))\n-        self.items[key] = (value, time.time() + self.ttl)\n+        self.items[key] = (value, time.monotonic() + self.ttl)\n",
+      "changelog": [
+       "Validate capacity",
+       "Only evict for new keys",
+       "Use a monotonic clock",
+       "Delete expired entries on read"
+      ]
+     }
+    },
+    {
+     "ts": 1793340014620,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "prove-V2",
+      "parent_id": "score-V2",
+      "role": "prove",
+      "version": "V2",
+      "label": "Prove V1 to V2"
+     }
+    },
+    {
+     "ts": 1793340014660,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "proof.started",
+     "data": {
+      "from": "V1",
+      "to": "V2"
+     }
+    },
+    {
+     "ts": 1793340014860,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "prove-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793340036560,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "prove-V2",
+      "status": "done",
+      "duration_ms": 21700
+     }
+    },
+    {
+     "ts": 1793340036600,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "proof.done",
+     "data": {
+      "from": "V1",
+      "to": "V2",
+      "proof_hash": "0x2123c7ef6a282ed891eb6753af2e241d0e16090ec10748ede006e9cb6193b69e",
+      "proving_ms": 21700,
+      "verified_locally": true
+     }
+    },
+    {
+     "ts": 1793340036720,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "pin-V2",
+      "parent_id": "prove-V2",
+      "role": "pin",
+      "version": "V2",
+      "label": "Pin to IPFS"
+     }
+    },
+    {
+     "ts": 1793340036920,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "pin-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793340038220,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "pin-V2",
+      "status": "done",
+      "duration_ms": 1300
+     }
+    },
+    {
+     "ts": 1793340038260,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "ipfs.pinned",
+     "data": {
+      "entry_id": "0x6e191138ea0036ea55e485ac8a6d6ae014fb935a7f08ec000673232880f0ac9b",
+      "cid": "bafkreiozrykawkvefmknkau3t27imagtdiaqm3ozrykawkvefmknkau3t2",
+      "gateway_url": ""
+     }
+    },
+    {
+     "ts": 1793340038380,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.created",
+     "data": {
+      "node_id": "submit-V2",
+      "parent_id": "pin-V2",
+      "role": "submit",
+      "version": "V2",
+      "label": "Submit on Sepolia"
+     }
+    },
+    {
+     "ts": 1793340038580,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "submit-V2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793340038880,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "chain.tx",
+     "data": {
+      "entry_id": "0x6e191138ea0036ea55e485ac8a6d6ae014fb935a7f08ec000673232880f0ac9b",
+      "tx": "0xacbaba65e7f1639ef1219ff7ca924bf45997c44a20579ace6f889ff7d8661976",
+      "status": "pending",
+      "etherscan_url": ""
+     }
+    },
+    {
+     "ts": 1793340051280,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "chain.tx",
+     "data": {
+      "entry_id": "0x6e191138ea0036ea55e485ac8a6d6ae014fb935a7f08ec000673232880f0ac9b",
+      "tx": "0xacbaba65e7f1639ef1219ff7ca924bf45997c44a20579ace6f889ff7d8661976",
+      "status": "confirmed",
+      "block": 7421811,
+      "etherscan_url": ""
+     }
+    },
+    {
+     "ts": 1793340051340,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "node.updated",
+     "data": {
+      "node_id": "submit-V2",
+      "status": "done",
+      "duration_ms": 12700
+     }
+    },
+    {
+     "ts": 1793340051400,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "chain.verified",
+     "data": {
+      "entry_id": "0x6e191138ea0036ea55e485ac8a6d6ae014fb935a7f08ec000673232880f0ac9b",
+      "verifier_ok": true,
+      "reward_wei": "1000000000000000",
+      "tier": "candidate"
+     }
+    },
+    {
+     "ts": 1793340051800,
+     "run_id": "run-b-ttl-off",
+     "agent_id": "agentB",
+     "type": "run.finished",
+     "data": {
+      "final_version": "V2",
+      "scores_by_version": {
+       "V1": [
+        64,
+        35,
+        62,
+        52
+       ],
+       "V2": [
+        90,
+        72,
+        64,
+        68
+       ]
+      },
+      "total_gain": 2420
+     }
+    }
+   ]
+  }
+ ],
+ "memory": [
+  {
+   "key": "capacity-zero",
+   "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
+   "cid": "bafkreir7sq4gkqctgsaduw4e27634j5nv6r2gir7sq4gkqctgsaduw4e27",
+   "author": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+   "agent_id": "agentA",
+   "task_signature": "lru-cache",
+   "kind": "improvement",
+   "verified": true,
+   "hypothesis": "Handling capacity=0 before insertion removes the crash class",
+   "failure_pattern": "IndexError popping an empty order list when capacity is 0",
+   "fix_summary": "Return early from put when capacity is 0",
+   "scores": {
+    "old": [
+     70,
+     40,
+     60,
+     55
+    ],
+    "new": [
+     92,
+     75,
+     60,
+     70
+    ]
+   },
+   "tier": "canonical",
+   "confidence": 1,
+   "supported": 3,
+   "contradicted": 0,
+   "supersedes": null,
+   "created_at": 1791535600000,
+   "evidence": [
+    {
+     "ts": 1791881200000,
+     "reporter": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+     "supported": true,
+     "reporter_entry_id": "0x88faff25aa60139bf3851bd20c6e117d060f96192cd08cacbf3d0ab995513547",
+     "tx": "0x1c4789322e7a5c3236b0537c381d04ef3ef79da23bb8546717d9984c9f084bfd",
+     "note": "rate-limiter V1 kept its zero-limit guard"
+    },
+    {
+     "ts": 1792486000000,
+     "reporter": "0x099eb2ede3945f075515e33781226996a8429999",
+     "supported": true,
+     "reporter_entry_id": "0x4fc3b8af032b87c2264042fafd39aedf79b350e6e2c5fc667d8e108fdab6b47a",
+     "tx": "0x874907851a2427effa07e836124bdb6964e5a337c139a22ee097d12c3e83d61c",
+     "note": "ttl-cache V1 passed the zero-capacity tests"
+    },
+    {
+     "ts": 1793090800000,
+     "reporter": "0x099eb2ede3945f075515e33781226996a8429999",
+     "supported": true,
+     "reporter_entry_id": "0xe2085f1327babddcbaeceb3b7658abc3d9a8424168a3d57127fc79977ad350f2",
+     "tx": "0x93b68781006c48c82563a0b50ef60b3988304136d8a5c845315ee79cfc8f7c17",
+     "note": "ttl-cache gained 2595 with this entry inherited"
+    }
+   ],
+   "promotions": [
+    {
+     "ts": 1791535600000,
+     "tier": "candidate"
+    },
+    {
+     "ts": 1791881200000,
+     "tier": "validated"
+    },
+    {
+     "ts": 1792486000000,
+     "tier": "trusted"
+    },
+    {
+     "ts": 1793090800000,
+     "tier": "canonical"
+    }
+   ],
+   "royalty_wei": "900000000000000",
+   "reward_wei": "1000000000000000"
+  },
+  {
+   "key": "update-order",
+   "entry_id": "0x5cfe26072f63e8d9c98f6cc3eb4e2a89b8a8a091a62c90422269a57333b87827",
+   "cid": "bafkrei46ghpdizjpmdlokjyiargmqccjfttyyh46ghpdizjpmdlokjyiar",
+   "author": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+   "agent_id": "agentA",
+   "task_signature": "lru-cache",
+   "kind": "improvement",
+   "verified": true,
+   "hypothesis": "Updating an existing key must refresh recency, not evict",
+   "failure_pattern": "put on a known key evicted an unrelated entry and duplicated the order list",
+   "fix_summary": "Branch on key presence before the capacity check",
+   "scores": {
+    "old": [
+     92,
+     75,
+     60,
+     70
+    ],
+    "new": [
+     100,
+     90,
+     72,
+     82
+    ]
+   },
+   "tier": "trusted",
+   "confidence": 1,
+   "supported": 2,
+   "contradicted": 0,
+   "supersedes": null,
+   "created_at": 1791967600000,
+   "evidence": [
+    {
+     "ts": 1792399600000,
+     "reporter": "0x099eb2ede3945f075515e33781226996a8429999",
+     "supported": true,
+     "reporter_entry_id": "0x0bfa1d79509cb9af165d824198de19a629bc631715ec67acbcc22b48174f1ab3",
+     "tx": "0x9249cf714eaa5f0d28059637b9b930a576446dfa08ef15c46eff5ae5a7bddf36",
+     "note": "ttl-cache put kept unrelated keys"
+    },
+    {
+     "ts": 1793004400000,
+     "reporter": "0x099eb2ede3945f075515e33781226996a8429999",
+     "supported": true,
+     "reporter_entry_id": "0xe50dbd6c87de132e59672ea67a10b67b259889252167dff02d2da534ad9a5f7a",
+     "tx": "0x1be287af73fb361efc5579a89de8fb8459b90d91c6c16cdcfd9db00a10de3214",
+     "note": "Reused in interval-merge sibling suite"
+    }
+   ],
+   "promotions": [
+    {
+     "ts": 1791967600000,
+     "tier": "candidate"
+    },
+    {
+     "ts": 1792399600000,
+     "tier": "validated"
+    },
+    {
+     "ts": 1793004400000,
+     "tier": "trusted"
+    }
+   ],
+   "royalty_wei": "600000000000000",
+   "reward_wei": "1000000000000000"
+  },
+  {
+   "key": "sentinel-default",
+   "entry_id": "0x18d9e9e96dee9137bcace7e1fb81d99e364acb46d3dffa8bf7d776380153c0e8",
+   "cid": "bafkreiyzjjnorx4mhb3bz6wklgt72lxxwybtaiyzjjnorx4mhb3bz6wklg",
+   "author": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+   "agent_id": "agentA",
+   "task_signature": "lru-cache",
+   "kind": "improvement",
+   "verified": true,
+   "hypothesis": "A caller default separates a stored None from a miss",
+   "failure_pattern": "get returned None for both a miss and a stored None",
+   "fix_summary": "Add a default argument to get",
+   "scores": {
+    "old": [
+     88,
+     70,
+     60,
+     66
+    ],
+    "new": [
+     92,
+     75,
+     60,
+     70
+    ]
+   },
+   "tier": "validated",
+   "confidence": 1,
+   "supported": 1,
+   "contradicted": 0,
+   "supersedes": "0xe94b25e52510e4caec488dea45ded171016810f88f01e7bb202552a02a7e28bf",
+   "created_at": 1792313200000,
+   "evidence": [
+    {
+     "ts": 1792831600000,
+     "reporter": "0x099eb2ede3945f075515e33781226996a8429999",
+     "supported": true,
+     "reporter_entry_id": "0xe2e82547ed5fa711ea949dccc5ebd4ae17c0bd360e6e5c8cca55d7148c26975a",
+     "tx": "0xa101c2f78fa6a89029ba6bb7ffabea89025c2be648b106e589be53977864fab8",
+     "note": "ttl-cache None tests passed on V1"
+    }
+   ],
+   "promotions": [
+    {
+     "ts": 1792313200000,
+     "tier": "candidate"
+    },
+    {
+     "ts": 1792831600000,
+     "tier": "validated"
+    }
+   ],
+   "royalty_wei": "300000000000000",
+   "reward_wei": "1000000000000000"
+  },
+  {
+   "key": "none-return",
+   "entry_id": "0xe94b25e52510e4caec488dea45ded171016810f88f01e7bb202552a02a7e28bf",
+   "cid": "bafkreijlfffqekminkf6rrbiqypbh3afsak6i7jlfffqekminkf6rrbiqy",
+   "author": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+   "agent_id": "agentA",
+   "task_signature": "lru-cache",
+   "kind": "improvement",
+   "verified": true,
+   "hypothesis": "Raising KeyError on a miss removes the None ambiguity",
+   "failure_pattern": "get returned None for both a miss and a stored None",
+   "fix_summary": "Raise KeyError from get",
+   "scores": {
+    "old": [
+     70,
+     40,
+     60,
+     55
+    ],
+    "new": [
+     84,
+     62,
+     60,
+     60
+    ]
+   },
+   "tier": "candidate",
+   "confidence": 0,
+   "supported": 0,
+   "contradicted": 2,
+   "supersedes": null,
+   "created_at": 1791708400000,
+   "evidence": [
+    {
+     "ts": 1791967600000,
+     "reporter": "0x099eb2ede3945f075515e33781226996a8429999",
+     "supported": false,
+     "reporter_entry_id": "0xb9e7a7ea267129f51cb58f262a0d93d1964101711e912b39135cb6f04a93f614",
+     "tx": "0xcc0ecb46264a29190ed51805bec1da03050976c8cba8bcd00b01994468fa8399",
+     "note": "Broke the spec's get contract in ttl-cache"
+    },
+    {
+     "ts": 1792140400000,
+     "reporter": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+     "supported": false,
+     "reporter_entry_id": "0xd743034e771b69f8983f09d4dc11d359c9c3cf9918bd63a6468d6b81d35d056b",
+     "tx": "0xab8d6527fad40fc6718670805df81e84a2500b916a626b2f157e19492778bca6",
+     "note": "Visible tests expect a return value on a miss"
+    }
+   ],
+   "promotions": [
+    {
+     "ts": 1791708400000,
+     "tier": "candidate"
+    }
+   ],
+   "royalty_wei": "0",
+   "reward_wei": "1000000000000000"
+  },
+  {
+   "key": "monotonic-clock",
+   "entry_id": "0xafd76f080910b92e0e4889170657142a76316569f04673e0980525cc744d516b",
+   "cid": "bafkreipxpijqzooijxgxukwrfjqgtayffmunrlpxpijqzooijxgxukwrfj",
+   "author": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+   "agent_id": "agentA",
+   "task_signature": "rate-limiter",
+   "kind": "improvement",
+   "verified": true,
+   "hypothesis": "A monotonic clock stops wall-clock jumps from opening the limit",
+   "failure_pattern": "time.time adjustments released a full burst",
+   "fix_summary": "Use time.monotonic for all window arithmetic",
+   "scores": {
+    "old": [
+     80,
+     55,
+     70,
+     62
+    ],
+    "new": [
+     96,
+     80,
+     70,
+     74
+    ]
+   },
+   "tier": "validated",
+   "confidence": 1,
+   "supported": 1,
+   "contradicted": 0,
+   "supersedes": null,
+   "created_at": 1792140400000,
+   "evidence": [
+    {
+     "ts": 1792745200000,
+     "reporter": "0x099eb2ede3945f075515e33781226996a8429999",
+     "supported": true,
+     "reporter_entry_id": "0x1bd7c3d0ad165134cc8e2719d8e64b6c47097e4c3f0d8873efe3f6a99c1f6bde",
+     "tx": "0xf4fe9dc0b1f6ca7d1ecba464bf6270a079d04e7779600934eb6fa2b4bf477510",
+     "note": "ttl-cache expiry used a monotonic clock on V1"
+    }
+   ],
+   "promotions": [
+    {
+     "ts": 1792140400000,
+     "tier": "candidate"
+    },
+    {
+     "ts": 1792745200000,
+     "tier": "validated"
+    }
+   ],
+   "royalty_wei": "300000000000000",
+   "reward_wei": "1000000000000000"
+  },
+  {
+   "key": "burst-after-idle",
+   "entry_id": "0xaf1801e5eb6323f6a63c135ea5476a92192f6b7e4311210fa5abf61bc98058f3",
+   "cid": "bafkreipybflddwg4t6fhkszpl6drbpflw3jaytpybflddwg4t6fhkszpl6",
+   "author": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+   "agent_id": "agentA",
+   "task_signature": "rate-limiter",
+   "kind": "improvement",
+   "verified": true,
+   "hypothesis": "Capping refilled tokens at the burst size prevents idle credit",
+   "failure_pattern": "A long idle period granted more than the burst allowance",
+   "fix_summary": "Clamp tokens to the bucket size on refill",
+   "scores": {
+    "old": [
+     96,
+     80,
+     70,
+     74
+    ],
+    "new": [
+     100,
+     88,
+     70,
+     78
+    ]
+   },
+   "tier": "candidate",
+   "confidence": 0.5,
+   "supported": 0,
+   "contradicted": 0,
+   "supersedes": null,
+   "created_at": 1792658800000,
+   "evidence": [],
+   "promotions": [
+    {
+     "ts": 1792658800000,
+     "tier": "candidate"
+    }
+   ],
+   "royalty_wei": "0",
+   "reward_wei": "1000000000000000"
+  },
+  {
+   "key": "touching-intervals",
+   "entry_id": "0x8bdc18d0974ca470301c65f580ebd665a75b1f7c530c239453e37ccf82d6bd34",
+   "cid": "bafkreil4yqxmeqq4fvalwfh374tmdutd4pcw5ul4yqxmeqq4fvalwfh374",
+   "author": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+   "agent_id": "agentA",
+   "task_signature": "interval-merge",
+   "kind": "improvement",
+   "verified": true,
+   "hypothesis": "Treating touching intervals as overlapping fixes the boundary class",
+   "failure_pattern": "[1,2] and [2,3] stayed separate",
+   "fix_summary": "Use <= when comparing the next start to the current end",
+   "scores": {
+    "old": [
+     76,
+     50,
+     68,
+     60
+    ],
+    "new": [
+     94,
+     84,
+     68,
+     72
+    ]
+   },
+   "tier": "validated",
+   "confidence": 1,
+   "supported": 1,
+   "contradicted": 0,
+   "supersedes": null,
+   "created_at": 1792486000000,
+   "evidence": [
+    {
+     "ts": 1792831600000,
+     "reporter": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+     "supported": true,
+     "reporter_entry_id": "0xeafd9ecc636fac5ebbb90462fc1276828852d3320e5e04a60c690d0beb39a75b",
+     "tx": "0x8698e0669051fe15bae8e1da4f68aacc08f115652454397dc3b239e194ba941f",
+     "note": "Reused for clock boundaries in rate-limiter"
+    }
+   ],
+   "promotions": [
+    {
+     "ts": 1792486000000,
+     "tier": "candidate"
+    },
+    {
+     "ts": 1792831600000,
+     "tier": "validated"
+    }
+   ],
+   "royalty_wei": "300000000000000",
+   "reward_wei": "1000000000000000"
+  },
+  {
+   "key": "eager-sweep",
+   "entry_id": "0x4291347f54a06312750acc3f9f1e05709c6e353c566399356a101976602be8c3",
+   "cid": "bafkreicru7uadsvkm776fq4ov4wdzvkqzwalidcru7uadsvkm776fq4ov4",
+   "author": "0x099eb2ede3945f075515e33781226996a8429999",
+   "agent_id": "agentB",
+   "task_signature": "ttl-cache",
+   "kind": "regression",
+   "verified": false,
+   "hypothesis": "Sweeping every expired key on each get keeps the cache exact",
+   "failure_pattern": "Full scan on the read path cost efficiency and broke two stale-read tests",
+   "fix_summary": "Avoid: expire lazily on read and sweep only on write",
+   "scores": {
+    "old": [
+     100,
+     90,
+     66,
+     78
+    ],
+    "new": [
+     100,
+     85,
+     58,
+     74
+    ]
+   },
+   "tier": "candidate",
+   "confidence": 0.5,
+   "supported": 0,
+   "contradicted": 0,
+   "supersedes": null,
+   "created_at": 1793177200000,
+   "evidence": [],
+   "promotions": [
+    {
+     "ts": 1793177200000,
+     "tier": "candidate"
+    }
+   ],
+   "royalty_wei": "0",
+   "reward_wei": "0"
+  },
+  {
+   "key": "linear-order-list",
+   "entry_id": "0xe02f8588e7894e1fb42d672e3c21fb1b4b4fcf0cec1757bedc8a1b9892a6338b",
+   "cid": "bafkreiapfihjo7unho4b33lppmmxx64k3ysgtlapfihjo7unho4b33lppm",
+   "author": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+   "agent_id": "agentA",
+   "task_signature": "lru-cache",
+   "kind": "regression",
+   "verified": false,
+   "hypothesis": "A sorted timestamp list makes eviction order easier to reason about",
+   "failure_pattern": "Every put became O(n log n) and timed out the benchmark",
+   "fix_summary": "Avoid: keep O(1) recency updates",
+   "scores": {
+    "old": [
+     92,
+     75,
+     60,
+     70
+    ],
+    "new": [
+     92,
+     75,
+     41,
+     68
+    ]
+   },
+   "tier": "candidate",
+   "confidence": 0.5,
+   "supported": 0,
+   "contradicted": 0,
+   "supersedes": null,
+   "created_at": 1792572400000,
+   "evidence": [],
+   "promotions": [
+    {
+     "ts": 1792572400000,
+     "tier": "candidate"
+    }
+   ],
+   "royalty_wei": "0",
+   "reward_wei": "0"
+  }
+ ],
+ "experiment": {
+  "task_signature": "ttl-cache",
+  "trials": 3,
+  "off": {
+   "vectors": [
+    [
+     64,
+     35,
+     62,
+     52
+    ],
+    [
+     66,
+     38,
+     60,
+     50
+    ],
+    [
+     62,
+     35,
+     64,
+     54
+    ]
+   ],
+   "totals": [
+    5320,
+    5430,
+    5300
+   ],
+   "mean_vector": [
+    64,
+    36,
+    62,
+    52
+   ],
+   "mean_total": 5350
+  },
+  "on": {
+   "vectors": [
+    [
+     88,
+     80,
+     62,
+     71
+    ],
+    [
+     90,
+     78,
+     60,
+     72
+    ],
+    [
+     86,
+     82,
+     64,
+     70
+    ]
+   ],
+   "totals": [
+    7915,
+    7920,
+    7910
+   ],
+   "mean_vector": [
+    88,
+    80,
+    62,
+    71
+   ],
+   "mean_total": 7915
+  },
+  "proven": {
+   "trial": 1,
+   "off": [
+    64,
+    35,
+    62,
+    52
+   ],
+   "on": [
+    88,
+    80,
+    62,
+    71
+   ],
+   "off_total": 5320,
+   "on_total": 7915,
+   "delta": 2595,
+   "tx": "0x425fb82acc55473ba7c4d6b907e4585f9caf26ca92d7ef976ff1d0fd38da847b",
+   "block": 7422114
+  },
+  "inherited": [
+   "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
+   "0x18d9e9e96dee9137bcace7e1fb81d99e364acb46d3dffa8bf7d776380153c0e8",
+   "0xafd76f080910b92e0e4889170657142a76316569f04673e0980525cc744d516b",
+   "0xe02f8588e7894e1fb42d672e3c21fb1b4b4fcf0cec1757bedc8a1b9892a6338b"
+  ],
+  "confidence": [
+   {
+    "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
+    "label": "Handling capacity=0 before insertion removes the crash class",
+    "points": [
+     {
+      "day": -20,
+      "confidence": 0.5
+     },
+     {
+      "day": -18,
+      "confidence": 0.5
+     },
+     {
+      "day": -16,
+      "confidence": 1
+     },
+     {
+      "day": -14,
+      "confidence": 1
+     },
+     {
+      "day": -12,
+      "confidence": 1
+     },
+     {
+      "day": -10,
+      "confidence": 1
+     },
+     {
+      "day": -8,
+      "confidence": 1
+     },
+     {
+      "day": -6,
+      "confidence": 1
+     },
+     {
+      "day": -4,
+      "confidence": 1
+     },
+     {
+      "day": -2,
+      "confidence": 1
+     },
+     {
+      "day": 0,
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "entry_id": "0x18d9e9e96dee9137bcace7e1fb81d99e364acb46d3dffa8bf7d776380153c0e8",
+    "label": "A caller default separates a stored None from a miss",
+    "points": [
+     {
+      "day": -20,
+      "confidence": null
+     },
+     {
+      "day": -18,
+      "confidence": null
+     },
+     {
+      "day": -16,
+      "confidence": null
+     },
+     {
+      "day": -14,
+      "confidence": null
+     },
+     {
+      "day": -12,
+      "confidence": 0.5
+     },
+     {
+      "day": -10,
+      "confidence": 0.5
+     },
+     {
+      "day": -8,
+      "confidence": 0.5
+     },
+     {
+      "day": -6,
+      "confidence": 1
+     },
+     {
+      "day": -4,
+      "confidence": 1
+     },
+     {
+      "day": -2,
+      "confidence": 1
+     },
+     {
+      "day": 0,
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "entry_id": "0xafd76f080910b92e0e4889170657142a76316569f04673e0980525cc744d516b",
+    "label": "A monotonic clock stops wall-clock jumps from opening the limit",
+    "points": [
+     {
+      "day": -20,
+      "confidence": null
+     },
+     {
+      "day": -18,
+      "confidence": null
+     },
+     {
+      "day": -16,
+      "confidence": null
+     },
+     {
+      "day": -14,
+      "confidence": 0.5
+     },
+     {
+      "day": -12,
+      "confidence": 0.5
+     },
+     {
+      "day": -10,
+      "confidence": 0.5
+     },
+     {
+      "day": -8,
+      "confidence": 0.5
+     },
+     {
+      "day": -6,
+      "confidence": 1
+     },
+     {
+      "day": -4,
+      "confidence": 1
+     },
+     {
+      "day": -2,
+      "confidence": 1
+     },
+     {
+      "day": 0,
+      "confidence": 1
+     }
+    ]
+   }
+  ]
+ },
+ "chain": {
+  "log": [
+   {
+    "event": "ImprovementRecorded",
+    "ts": 1793177200000,
+    "entry_id": "0x4291347f54a06312750acc3f9f1e05709c6e353c566399356a101976602be8c3",
+    "actor": "0x099eb2ede3945f075515e33781226996a8429999",
+    "cid": "bafkreicru7uadsvkm776fq4ov4wdzvkqzwalidcru7uadsvkm776fq4ov4",
+    "verified": false,
+    "tx": "0xaeb85985be7364a3ecf3dca37464ea588ea0ac0f3225c2d833e8beb81a7d6c1b"
+   },
+   {
+    "event": "RewardPaid",
+    "ts": 1793090801000,
+    "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "amount_wei": "300000000000000",
+    "royalty": true,
+    "tx": "0x79da386d6d61057eab5025f4175d882b59ac2ee0e658c6ac2258ea1a7e49dc1a"
+   },
+   {
+    "event": "EvidencePosted",
+    "ts": 1793090800000,
+    "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
+    "actor": "0x099eb2ede3945f075515e33781226996a8429999",
+    "supported": true,
+    "tx": "0x93b68781006c48c82563a0b50ef60b3988304136d8a5c845315ee79cfc8f7c17"
+   },
+   {
+    "event": "RewardPaid",
+    "ts": 1793004401000,
+    "entry_id": "0x5cfe26072f63e8d9c98f6cc3eb4e2a89b8a8a091a62c90422269a57333b87827",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "amount_wei": "300000000000000",
+    "royalty": true,
+    "tx": "0xba6d99b03a4dfa4ad579b11dd08f40939136c475c39b1b66bfa71fe4e419f269"
+   },
+   {
+    "event": "EvidencePosted",
+    "ts": 1793004400000,
+    "entry_id": "0x5cfe26072f63e8d9c98f6cc3eb4e2a89b8a8a091a62c90422269a57333b87827",
+    "actor": "0x099eb2ede3945f075515e33781226996a8429999",
+    "supported": true,
+    "tx": "0x1be287af73fb361efc5579a89de8fb8459b90d91c6c16cdcfd9db00a10de3214"
+   },
+   {
+    "event": "RewardPaid",
+    "ts": 1792831601000,
+    "entry_id": "0x18d9e9e96dee9137bcace7e1fb81d99e364acb46d3dffa8bf7d776380153c0e8",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "amount_wei": "300000000000000",
+    "royalty": true,
+    "tx": "0x29ea8bbdb6e5633cb77be772e853c05a2ed14c180b87cbc683cd5748d031dfb5"
+   },
+   {
+    "event": "RewardPaid",
+    "ts": 1792831601000,
+    "entry_id": "0x8bdc18d0974ca470301c65f580ebd665a75b1f7c530c239453e37ccf82d6bd34",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "amount_wei": "300000000000000",
+    "royalty": true,
+    "tx": "0xd5d5fef82152303490bea360448e4f086a1f996c7b6031e877e6e4e69140a4a3"
+   },
+   {
+    "event": "EvidencePosted",
+    "ts": 1792831600000,
+    "entry_id": "0x18d9e9e96dee9137bcace7e1fb81d99e364acb46d3dffa8bf7d776380153c0e8",
+    "actor": "0x099eb2ede3945f075515e33781226996a8429999",
+    "supported": true,
+    "tx": "0xa101c2f78fa6a89029ba6bb7ffabea89025c2be648b106e589be53977864fab8"
+   },
+   {
+    "event": "EvidencePosted",
+    "ts": 1792831600000,
+    "entry_id": "0x8bdc18d0974ca470301c65f580ebd665a75b1f7c530c239453e37ccf82d6bd34",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "supported": true,
+    "tx": "0x8698e0669051fe15bae8e1da4f68aacc08f115652454397dc3b239e194ba941f"
+   },
+   {
+    "event": "RewardPaid",
+    "ts": 1792745201000,
+    "entry_id": "0xafd76f080910b92e0e4889170657142a76316569f04673e0980525cc744d516b",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "amount_wei": "300000000000000",
+    "royalty": true,
+    "tx": "0x90960c07fd67d7dac73c6ad6c4ee5278e36278bebfceecd945207a768215a47e"
+   },
+   {
+    "event": "EvidencePosted",
+    "ts": 1792745200000,
+    "entry_id": "0xafd76f080910b92e0e4889170657142a76316569f04673e0980525cc744d516b",
+    "actor": "0x099eb2ede3945f075515e33781226996a8429999",
+    "supported": true,
+    "tx": "0xf4fe9dc0b1f6ca7d1ecba464bf6270a079d04e7779600934eb6fa2b4bf477510"
+   },
+   {
+    "event": "RewardPaid",
+    "ts": 1792658801000,
+    "entry_id": "0xaf1801e5eb6323f6a63c135ea5476a92192f6b7e4311210fa5abf61bc98058f3",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "amount_wei": "1000000000000000",
+    "tx": "0x3d7c35461e9891ca206904fc0e0ca62baa116f26718d79a64e55a3ae24829950"
+   },
+   {
+    "event": "ImprovementRecorded",
+    "ts": 1792658800000,
+    "entry_id": "0xaf1801e5eb6323f6a63c135ea5476a92192f6b7e4311210fa5abf61bc98058f3",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "cid": "bafkreipybflddwg4t6fhkszpl6drbpflw3jaytpybflddwg4t6fhkszpl6",
+    "verified": true,
+    "tx": "0x3d7c35461e9891ca206904fc0e0ca62baa116f26718d79a64e55a3ae24829950"
+   },
+   {
+    "event": "ImprovementRecorded",
+    "ts": 1792572400000,
+    "entry_id": "0xe02f8588e7894e1fb42d672e3c21fb1b4b4fcf0cec1757bedc8a1b9892a6338b",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "cid": "bafkreiapfihjo7unho4b33lppmmxx64k3ysgtlapfihjo7unho4b33lppm",
+    "verified": false,
+    "tx": "0xa488745fd0512645a99bdd509d701e69f23afbf01a3413ddc9389ece5be022f2"
+   },
+   {
+    "event": "RewardPaid",
+    "ts": 1792486001000,
+    "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "amount_wei": "300000000000000",
+    "royalty": true,
+    "tx": "0x693c37d3198555fa1ae5ff3483fb29dffabc3b0307429a1a4cb76cf2d40a51d6"
+   },
+   {
+    "event": "RewardPaid",
+    "ts": 1792486001000,
+    "entry_id": "0x8bdc18d0974ca470301c65f580ebd665a75b1f7c530c239453e37ccf82d6bd34",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "amount_wei": "1000000000000000",
+    "tx": "0x15c4209c088d75fd7368205a8d2dfde2a8f8562c27b101e0960d4a662165641e"
+   },
+   {
+    "event": "EvidencePosted",
+    "ts": 1792486000000,
+    "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
+    "actor": "0x099eb2ede3945f075515e33781226996a8429999",
+    "supported": true,
+    "tx": "0x874907851a2427effa07e836124bdb6964e5a337c139a22ee097d12c3e83d61c"
+   },
+   {
+    "event": "ImprovementRecorded",
+    "ts": 1792486000000,
+    "entry_id": "0x8bdc18d0974ca470301c65f580ebd665a75b1f7c530c239453e37ccf82d6bd34",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "cid": "bafkreil4yqxmeqq4fvalwfh374tmdutd4pcw5ul4yqxmeqq4fvalwfh374",
+    "verified": true,
+    "tx": "0x15c4209c088d75fd7368205a8d2dfde2a8f8562c27b101e0960d4a662165641e"
+   },
+   {
+    "event": "RewardPaid",
+    "ts": 1792399601000,
+    "entry_id": "0x5cfe26072f63e8d9c98f6cc3eb4e2a89b8a8a091a62c90422269a57333b87827",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "amount_wei": "300000000000000",
+    "royalty": true,
+    "tx": "0x9a56525be4126110b29366b4e6c3b4fd9239b93cf5d2fcaaaf7b8cdb5abb48f8"
+   },
+   {
+    "event": "EvidencePosted",
+    "ts": 1792399600000,
+    "entry_id": "0x5cfe26072f63e8d9c98f6cc3eb4e2a89b8a8a091a62c90422269a57333b87827",
+    "actor": "0x099eb2ede3945f075515e33781226996a8429999",
+    "supported": true,
+    "tx": "0x9249cf714eaa5f0d28059637b9b930a576446dfa08ef15c46eff5ae5a7bddf36"
+   },
+   {
+    "event": "RewardPaid",
+    "ts": 1792313201000,
+    "entry_id": "0x18d9e9e96dee9137bcace7e1fb81d99e364acb46d3dffa8bf7d776380153c0e8",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "amount_wei": "1000000000000000",
+    "tx": "0xc7c71330589910dc87c6939e27c37c87b15735e9ea2f707f29be24b51ab76d50"
+   },
+   {
+    "event": "ImprovementRecorded",
+    "ts": 1792313200000,
+    "entry_id": "0x18d9e9e96dee9137bcace7e1fb81d99e364acb46d3dffa8bf7d776380153c0e8",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "cid": "bafkreiyzjjnorx4mhb3bz6wklgt72lxxwybtaiyzjjnorx4mhb3bz6wklg",
+    "verified": true,
+    "tx": "0xc7c71330589910dc87c6939e27c37c87b15735e9ea2f707f29be24b51ab76d50"
+   },
+   {
+    "event": "RewardPaid",
+    "ts": 1792140401000,
+    "entry_id": "0xafd76f080910b92e0e4889170657142a76316569f04673e0980525cc744d516b",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "amount_wei": "1000000000000000",
+    "tx": "0x610f034a27a3ccaebd7233a965f640f373047faa62dd7cf19cfdf06a27959a2d"
+   },
+   {
+    "event": "EvidencePosted",
+    "ts": 1792140400000,
+    "entry_id": "0xe94b25e52510e4caec488dea45ded171016810f88f01e7bb202552a02a7e28bf",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "supported": false,
+    "tx": "0xab8d6527fad40fc6718670805df81e84a2500b916a626b2f157e19492778bca6"
+   },
+   {
+    "event": "ImprovementRecorded",
+    "ts": 1792140400000,
+    "entry_id": "0xafd76f080910b92e0e4889170657142a76316569f04673e0980525cc744d516b",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "cid": "bafkreipxpijqzooijxgxukwrfjqgtayffmunrlpxpijqzooijxgxukwrfj",
+    "verified": true,
+    "tx": "0x610f034a27a3ccaebd7233a965f640f373047faa62dd7cf19cfdf06a27959a2d"
+   },
+   {
+    "event": "RewardPaid",
+    "ts": 1791967601000,
+    "entry_id": "0x5cfe26072f63e8d9c98f6cc3eb4e2a89b8a8a091a62c90422269a57333b87827",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "amount_wei": "1000000000000000",
+    "tx": "0x53c66fd2212cc52d77c2ef98c0182a0d42f9a319d060727c1dbd5c37da40121d"
+   },
+   {
+    "event": "ImprovementRecorded",
+    "ts": 1791967600000,
+    "entry_id": "0x5cfe26072f63e8d9c98f6cc3eb4e2a89b8a8a091a62c90422269a57333b87827",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "cid": "bafkrei46ghpdizjpmdlokjyiargmqccjfttyyh46ghpdizjpmdlokjyiar",
+    "verified": true,
+    "tx": "0x53c66fd2212cc52d77c2ef98c0182a0d42f9a319d060727c1dbd5c37da40121d"
+   },
+   {
+    "event": "EvidencePosted",
+    "ts": 1791967600000,
+    "entry_id": "0xe94b25e52510e4caec488dea45ded171016810f88f01e7bb202552a02a7e28bf",
+    "actor": "0x099eb2ede3945f075515e33781226996a8429999",
+    "supported": false,
+    "tx": "0xcc0ecb46264a29190ed51805bec1da03050976c8cba8bcd00b01994468fa8399"
+   },
+   {
+    "event": "RewardPaid",
+    "ts": 1791881201000,
+    "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "amount_wei": "300000000000000",
+    "royalty": true,
+    "tx": "0xcc82b40af66c2ccb6530fd94d61335bb2bb6cd9be05d8a7d975f96796b34c296"
+   },
+   {
+    "event": "EvidencePosted",
+    "ts": 1791881200000,
+    "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "supported": true,
+    "tx": "0x1c4789322e7a5c3236b0537c381d04ef3ef79da23bb8546717d9984c9f084bfd"
+   },
+   {
+    "event": "RewardPaid",
+    "ts": 1791708401000,
+    "entry_id": "0xe94b25e52510e4caec488dea45ded171016810f88f01e7bb202552a02a7e28bf",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "amount_wei": "1000000000000000",
+    "tx": "0xc7ba55ef29190f31b0e5f96fdca041250366de3404f0352d35fdd5c04de70701"
+   },
+   {
+    "event": "ImprovementRecorded",
+    "ts": 1791708400000,
+    "entry_id": "0xe94b25e52510e4caec488dea45ded171016810f88f01e7bb202552a02a7e28bf",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "cid": "bafkreijlfffqekminkf6rrbiqypbh3afsak6i7jlfffqekminkf6rrbiqy",
+    "verified": true,
+    "tx": "0xc7ba55ef29190f31b0e5f96fdca041250366de3404f0352d35fdd5c04de70701"
+   },
+   {
+    "event": "RewardPaid",
+    "ts": 1791535601000,
+    "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "amount_wei": "1000000000000000",
+    "tx": "0x588fa9f1558790745fc4197e7b9ac308b45b54c424a4ff8351329d43fa25f2e7"
+   },
+   {
+    "event": "ImprovementRecorded",
+    "ts": 1791535600000,
+    "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
+    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+    "cid": "bafkreir7sq4gkqctgsaduw4e27634j5nv6r2gir7sq4gkqctgsaduw4e27",
+    "verified": true,
+    "tx": "0x588fa9f1558790745fc4197e7b9ac308b45b54c424a4ff8351329d43fa25f2e7"
+   }
+  ],
+  "balances": {
+   "agents": [
+    {
+     "label": "Agent A",
+     "address": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
+     "wei": "259400000000000000"
+    },
+    {
+     "label": "Agent B",
+     "address": "0x099eb2ede3945f075515e33781226996a8429999",
+     "wei": "250000000000000000"
+    }
+   ],
+   "escrow": {
+    "address": "0xfb218f6abbe3ed57a18af2b162ae7ad761772284",
+    "wei": "490600000000000000"
+   },
+   "total_paid_wei": "9400000000000000"
+  },
+  "contracts": {
+   "registry": "0xc44d9d3891268bf150cf7f95002d973bbef4beac",
+   "verifier": "0xcea848b13b03c108ee969e4e043c73548ec7fb08",
+   "escrow": "0xfb218f6abbe3ed57a18af2b162ae7ad761772284"
+  }
+ }
+}

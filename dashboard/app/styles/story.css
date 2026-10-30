@@ -1,0 +1,439 @@
+/* The landing page: one fixed stage whose scene is driven by scroll.
+   --pos runs from 0 to the last beat and is set in components/Story.tsx. Keep the rest and
+   travel values below in step with REST and TRAVEL there. */
+
+.story {
+  height: calc(100svh + (var(--beats) - 1) * 70svh);
+  background: var(--ink-950);
+}
+
+/* The page scrolls but never appears to, so a scrollbar would only mislead. */
+:root:has(.story) {
+  scrollbar-width: none;
+}
+
+:root:has(.story)::-webkit-scrollbar {
+  display: none;
+}
+
+.stage {
+  --mirror: 62%;
+  --pos: 0;
+  --clear: 0;
+  /* Fixed, not sticky: sticky can drift a few pixels against a smoothed scroll. */
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  touch-action: pan-y;
+  /* Symmetric about the waterline: water mirrors the sky, so light carries straight across it. */
+  background: linear-gradient(
+    180deg,
+    var(--ink-950) 0%,
+    #0d141c calc(var(--mirror) - 22%),
+    #1a2736 var(--mirror),
+    #0d141c calc(var(--mirror) + 20%),
+    var(--ink-950) 100%
+  );
+}
+
+.stage[data-variant="wordmark"] {
+  --mirror: 54%;
+}
+
+.stage[data-variant="sealed"] {
+  --mirror: 50%;
+}
+
+.stage-id {
+  position: absolute;
+  left: 32px;
+  top: 22px;
+  z-index: 3;
+  display: grid;
+  gap: 5px;
+  color: var(--mist-300);
+}
+
+.stage-id .exhibit {
+  color: var(--mist-100);
+}
+
+.glass-nav {
+  position: absolute;
+  right: 32px;
+  top: 20px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.glass-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.exhibit {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ticks {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.ticks i {
+  width: 12px;
+  height: 2px;
+  background: var(--line-strong);
+  transition: background-color var(--t-base);
+}
+
+.ticks i[data-on="true"] {
+  background: var(--mist-100);
+}
+
+/* Everything above the waterline. Clipping here is what makes a headline go under. */
+.titles {
+  position: absolute;
+  inset: 0 0 calc(100% - var(--mirror));
+  overflow: hidden;
+}
+
+.beat-title,
+.beat-note {
+  --d: calc(var(--pos) - var(--i));
+  --distance: max(var(--d), calc(-1 * var(--d)));
+  --sink: clamp(0, calc((var(--distance) - 0.2) / 0.3), 1);
+}
+
+.beat-title {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  bottom: 0;
+  margin: 0;
+  padding-bottom: 0.13em;
+  font-family: var(--font-display);
+  font-size: clamp(44px, 8.4vw, 124px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  transform: translateY(calc(var(--sink) * 108%));
+  will-change: transform;
+}
+
+.beat-title[data-hook] {
+  font-size: clamp(48px, 9.2vw, 138px);
+}
+
+/* Polished glass lettering: a bright rim, a body the sky shows through, and a light that
+   crosses it now and then. White on purpose, because mint means verified. Keep the stops in
+   step with GLASS_STOPS and GLASS_RIM in Story.tsx, which paint the moving copy. */
+@property --sheen {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: -30%;
+}
+
+@keyframes sheen {
+  0%,
+  58% {
+    --sheen: -30%;
+  }
+  100% {
+    --sheen: 130%;
+  }
+}
+
+.beat-title [data-glass] {
+  color: transparent;
+  background-image:
+    linear-gradient(
+      105deg,
+      transparent calc(var(--sheen) - 13%),
+      rgb(255 255 255 / 0.95) var(--sheen),
+      transparent calc(var(--sheen) + 13%)
+    ),
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      rgb(190 228 250 / 0.95) 30%,
+      rgb(84 156 205 / 0.88) 52%,
+      rgb(120 196 236 / 0.9) 68%,
+      #ffffff 82%,
+      rgb(150 208 240 / 0.9) 100%
+    );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.85);
+  /* Tight, because the waterline clips anything wider into a visible edge. */
+  filter: drop-shadow(0 0 11px rgb(130 205 250 / 0.42));
+  animation: sheen 4.5s ease-in-out infinite;
+}
+
+/* The words beside the glass step back, so it reads first. */
+.beat-title:has([data-glass]) [data-word]:not([data-glass]) {
+  color: var(--mist-300);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beat-title [data-glass] {
+    animation: none;
+  }
+}
+
+.stage[data-variant="wordmark"] .beat-title[data-hook],
+.stage[data-variant="wordmark"] .reflection[data-hook] {
+  font-size: clamp(64px, 19vw, 332px);
+  letter-spacing: -0.02em;
+}
+
+/* Stands in for the headline while it wiggles. The real text stays in place for screen
+   readers, and comes back as soon as the type is still. */
+.melt {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--mirror);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage[data-melting="on"] .melt {
+  opacity: 1;
+}
+
+.stage[data-melting="on"] .titles {
+  opacity: 0;
+}
+
+/* The canvas is the reflection once WebGL is running. Until then, or without it, the
+   filtered copy stands in. */
+.water {
+  position: absolute;
+  left: 0;
+  top: var(--mirror);
+  z-index: 1;
+  width: 100%;
+  height: calc(100% - var(--mirror));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms var(--ease-out);
+}
+
+.stage[data-water="on"] .water {
+  opacity: 1;
+}
+
+.stage[data-water="on"] .reflection {
+  display: none;
+}
+
+.reflection {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: var(--mirror);
+  font-family: var(--font-display);
+  font-size: clamp(44px, 8.4vw, 124px);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  transform: scaleY(-1);
+  transform-origin: top;
+  translate: 0 100%;
+  opacity: 0.32;
+  filter: url(#water) blur(0.5px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 72%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 72%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.reflection[data-hook] {
+  font-size: clamp(48px, 9.2vw, 138px);
+}
+
+.foot {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  bottom: 28px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.notes {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 620px;
+  min-height: 96px;
+}
+
+.beat-note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  opacity: clamp(0, calc(1 - var(--sink) * 1.7), 1);
+  pointer-events: none;
+}
+
+.beat-note p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.36;
+}
+
+.beat-note .beat-datum {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--mist-300);
+}
+
+.beat-note .beat-datum[data-verified] {
+  color: var(--verified);
+  opacity: clamp(0, calc(var(--clear) * 4 - 3), 1);
+}
+
+.touch-hint {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--mist-100);
+}
+
+.scroll-hint {
+  align-self: center;
+  opacity: clamp(0, calc(1 - var(--pos) * 4), 1);
+}
+
+/* A pane of glass resting on the water, with its own faint reflection under it. */
+.cta {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 12px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  /* No fill: dimming what is behind keeps the label readable when a bright ripple passes. */
+  -webkit-backdrop-filter: blur(6px) brightness(0.86);
+  backdrop-filter: blur(6px) brightness(0.86);
+}
+
+.cta::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: calc(100% + 4px);
+  height: 16px;
+  border-radius: 0 0 12px 12px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), transparent);
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+.iter-nav {
+  position: fixed;
+  right: 24px;
+  top: 72px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+}
+
+/* Wide enough for the longest note, so the buttons stay put when the note changes. */
+.iter-nav .notice {
+  min-width: 38ch;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1023px) {
+  .stage-id {
+    left: 20px;
+    top: 14px;
+    font-size: 10px;
+  }
+
+  .glass-nav {
+    left: 12px;
+    right: 12px;
+    top: 72px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .glass-nav a {
+    height: 32px;
+    padding: 0 10px;
+  }
+
+  .beat-title,
+  .reflection {
+    left: 20px;
+    right: 20px;
+  }
+
+  .foot {
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .notes {
+    width: 100%;
+    max-width: none;
+    min-height: 124px;
+  }
+
+  .beat-note p {
+    font-size: 15px;
+  }
+
+  .scroll-hint {
+    display: none;
+  }
+
+  .iter-nav {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 12px;
+    flex-wrap: wrap;
+  }
+}
