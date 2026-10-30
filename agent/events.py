@@ -9,10 +9,11 @@ POST_TIMEOUT_S = 2
 
 
 class EventSink:
-    def __init__(self, run_id, agent_id, bridge_url=None):
+    def __init__(self, run_id, agent_id, bridge_url=None, token=None):
         self.run_id = run_id
         self.agent_id = agent_id
         self.bridge_url = bridge_url
+        self.headers = {"Authorization": f"Bearer {token}"} if token else {}
         self.path = RUNS_DIR / run_id / "events.jsonl"
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -28,6 +29,6 @@ class EventSink:
             stream.write(json.dumps(event) + "\n")
         if self.bridge_url:
             try:
-                httpx.post(f"{self.bridge_url}/events", json=event, timeout=POST_TIMEOUT_S)
+                httpx.post(f"{self.bridge_url}/events", json=event, headers=self.headers, timeout=POST_TIMEOUT_S)
             except httpx.HTTPError:
                 self.bridge_url = None

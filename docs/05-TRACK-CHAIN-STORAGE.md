@@ -61,13 +61,16 @@ Implements the HTTP API and the SSE event stream from `02-INTERFACES.md`.
 - `/submit`: simulate the transaction first (`simulateContract`) and return a clear error on revert before spending gas, then send, wait for confirmation, emit `chain.tx` (pending, confirmed) and `chain.verified` with the decoded `RewardPaid` and tier.
 - `/memory`: read `entriesByTask` plus sibling signatures from chain, fetch each CID (cache), compute **confidence** off-chain, and return ranked entries.
   - Confidence: `supported_weighted / (supported_weighted + contradicted_weighted)` with recency weight `0.5^(age_days/7)`, neutral prior 0.5 when there is no evidence, and a decay of 0.05 per 30 idle days. Tier comes from chain counts, confidence is advisory.
-- `/events`: SSE multiplexing events pushed by the agents (`POST /events` from the agent) to all dashboard clients, and also tailing on-chain logs (`ImprovementRecorded`, `EvidencePosted`, `RewardPaid`) so chain activity shows even if the agent did not emit it.
+- `/events`: SSE multiplexing events pushed by the agents (`POST /events` from the agent) to all dashboard clients. The agent emits the chain events from the bridge's replies, so they carry its `run_id`. Tailing on-chain logs is not built.
+- `BRIDGE_TOKEN`: when set, every POST needs `Authorization: Bearer <token>`. Set it on any public bridge, because writes spend the agents' gas.
+- `BAKED_PIN=1`: pins locally with a labelled `baked-` CID. For Anvil rehearsals only.
+- `/entry/:cid`: gateway bytes are hashed against the CID before they are trusted or cached. Only raw CIDv1 (`bafk...`) can be checked locally.
 - `OFFLINE=1`: serve everything from `shared/baked/`, and fake tx hashes visibly labelled `baked`. The dashboard shows a small "replay" badge so we never misrepresent it.
 - Keys: agents sign their own transactions where possible. If the bridge signs, it uses per-agent keys from env. No keys in responses or logs.
 
 ## Seeding for the demo
 
-Script `bridge/scripts/seed.py` registers a history of 6 to 10 entries across a few task signatures (a mix of improvements, a regression, one superseded entry, evidence posts that create a Trusted entry). This gives the graph view and the A/B demo real depth. Store the seed CIDs in `shared/baked/seed.json`.
+Script `bridge/scripts/seed.py --runs <run_id> ...` replays entries recorded under `runs/<run_id>/entries/` onto the registry, rebound to the agent wallets, with real Poseidon commitments and proofs. It never takes hand-written lessons: if Agent B inherited lessons written by someone who knows the task's traps, the A/B result would prove nothing. Evidence is not seeded either, so tiers only move when an agent really reuses an entry. Store the seed CIDs in `shared/baked/seed.json`.
 
 ## Definition of done
 

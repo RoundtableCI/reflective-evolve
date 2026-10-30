@@ -16,4 +16,8 @@ zk/out/
 *.srs
 runs/
 .DS_Store
+
+# anvil rehearsal output
+shared/deployments.local.json
+shared/baked/local/
 .pytest_cache/

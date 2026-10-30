@@ -5,7 +5,8 @@
     "kind": "regression",
     "tier": "Candidate",
     "confidence": 0.5,
-    "summary": "lru-cache: Added `_sentinel` attribute initialized to `object()` in `__init__`.; Optimized `get` method to perform two dictionary lookups instead of three by using a sentinel value.; Replaced `if key in self.cache` with `value = self.cache.get(key, self._sentinel)` to check for cache hits."
+    "summary": "lru-cache: Added `_sentinel` attribute initialized to `object()` in `__init__`.; Optimized `get` method to perform two dictionary lookups instead of three by using a sentinel value.; Replaced `if key in self.cache` with `value = self.cache.get(key, self._sentinel)` to check for cache hits.",
+    "task_signature": "lru-cache"
   },
   {
     "entry_id": "0xe6d16ed7dee1270830c75e53f300e89d583c03a3a3624038019961664884199b",
@@ -13,6 +14,7 @@
     "kind": "improvement",
     "tier": "Candidate",
     "confidence": 0.5,
-    "summary": "lru-cache: Added validation in `__init__` to raise `ValueError` for negative capacity.; Added early return in `put` method for capacity less than or equal to zero."
+    "summary": "lru-cache: Added validation in `__init__` to raise `ValueError` for negative capacity.; Added early return in `put` method for capacity less than or equal to zero.",
+    "task_signature": "lru-cache"
   }
 ]

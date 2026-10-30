@@ -28,6 +28,12 @@ Gotchas to resolve early:
 - If the comparison op is awkward, use `relu(b - a)` and a final sign/step trick, or output `b - a` and prove positivity with a range check. Pick whichever EZKL compiles reliably. Document the choice here.
 - Inputs visibility: `input_visibility = "hashed"` (so each input vector is committed with Poseidon and only the hash is public), `output_visibility = "public"`, `param_visibility = "fixed"`. Confirm exact settings via `ezkl.gen_settings` with `PyRunArgs`.
 
+Resolved on `ezkl` 23.0.5:
+- `b > a` compiles directly at `input_scale = 0`, `param_scale = 0`, `logrows = 15`, so no `relu` trick was needed. Proving takes about 3 s on a laptop CPU.
+- The weights share a factor of 5, so the smallest possible change in `S` is 5, not 1. `[1,0,0,0]` vs `[0,1,1,0]` (40 vs 45) is the tightest case and it holds in both directions, as does equality (`improved = 0`).
+- A non-improving pair produces a valid proof with `improved = 0`. It does not fail, and the registry rejects it through `instances[2] == 1`.
+- The circuit does not range-check scores. `0..100` is enforced in `zk/hash.py`, not in the proof.
+
 ## Pipeline (all scripted in `zk/`)
 
 ```
@@ -36,7 +42,8 @@ zk/setup.py            -> settings.json, network.ezkl, kzg.srs (downloaded), vk.
 zk/prove.py            -> given s_old, s_new json -> proof.json (+ instances), local verify
 zk/hash.py             -> poseidon hash of a score vector the same way the circuit does (so the agent can pre-compute H_old/H_new)
 zk/calibrate.py        -> if needed
-zk/foundry_test/       -> Solidity test that deploys Verifier.sol and verifies a baked proof
+zk/gen_vectors.py      -> shared/test_vectors.json
+contracts/test/RealVerifier.t.sol -> Solidity test that deploys Verifier.sol and verifies a baked proof
 ```
 
 Commands (adjust to the installed `ezkl` version):
@@ -51,7 +58,7 @@ python zk/prove.py --old 70,40,60,55 --new 92,75,60,70 --out zk/out/proof.json
 
 ## Instances layout (frozen after hour 6)
 
-Document the exact order here once known, for example `[h_old, h_new, improved]` as field elements. The registry checks:
+Confirmed with `ezkl` 23.0.5: `[h_old, h_new, improved]`, three field elements. EZKL prints felts as little-endian hex, so always convert with `felt_to_bytes32` in `zk/hash.py` (big-endian). `prove()` and `shared/test_vectors.json` already use the big-endian form. The registry checks:
 
 - `instances[0] == scoreHashOld`
 - `instances[1] == scoreHashNew`

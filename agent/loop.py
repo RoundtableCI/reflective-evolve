@@ -110,8 +110,9 @@ def run(llm, sink, settlement, tree, signature, agent_id, author, memory_enabled
     sink.emit("run.started", {"task_signature": signature, "memory_enabled": memory_enabled})
 
     prompt = spec
+    inherited = []
     if memory_enabled:
-        inherited = memory.retrieve_baked()
+        inherited = settlement.retrieve(signature)
         sink.emit("memory.retrieved", {"entries": inherited, "token_budget": memory.TOKEN_BUDGET})
         prompt += memory.prompt_block(inherited)
 
@@ -181,6 +182,7 @@ def run(llm, sink, settlement, tree, signature, agent_id, author, memory_enabled
             reason = f"{name} scored {candidate.total}, not above {best.name} at {best.total}"
             settlement.settle_regression(memory_entry, candidate.node_id, reason)
 
+    settlement.post_evidence(inherited, best.total > first_total)
     sink.emit(
         "run.finished",
         {"final_version": best.name, "scores_by_version": by_version, "total_gain": best.total - first_total},

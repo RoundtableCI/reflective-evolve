@@ -4,6 +4,8 @@ import time
 
 from eth_hash.auto import keccak
 
+from agent import zk
+
 SCHEMA = "autoevolve.memory.v1"
 WEIGHTS_VERSION = "w-40-30-15-15"
 
@@ -17,7 +19,7 @@ def task_hash(signature):
 
 
 def placeholder_score_hash(scores):
-    """Stands in for Poseidon until zk/hash.py lands. Entries using it set placeholder: true."""
+    """Only used where ezkl is not installed. Entries using it set placeholder: true."""
     return keccak_hex(json.dumps(scores).encode("utf-8"))
 
 
@@ -63,6 +65,12 @@ def build_entry(
     models,
     test_suite_hash,
 ):
+    if zk.available():
+        hash_old, hash_new, flags = zk.score_hash(scores_old), zk.score_hash(scores_new), {}
+    else:
+        hash_old = placeholder_score_hash(scores_old)
+        hash_new = placeholder_score_hash(scores_new)
+        flags = {"placeholder": True}
     return {
         "schema": SCHEMA,
         "agent_id": agent_id,
@@ -77,9 +85,9 @@ def build_entry(
         "diff": diff,
         "critique": critique,
         "scores": {"old": scores_old, "new": scores_new},
-        "score_hash_old": placeholder_score_hash(scores_old),
-        "score_hash_new": placeholder_score_hash(scores_new),
-        "placeholder": True,
+        "score_hash_old": hash_old,
+        "score_hash_new": hash_new,
+        **flags,
         "weights_version": WEIGHTS_VERSION,
         "system_prompt_hash": keccak_hex(system_prompt.encode("utf-8")),
         "models": {**models, "temperature": 0},
