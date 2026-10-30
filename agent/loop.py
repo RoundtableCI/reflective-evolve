@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 
 from agent import entry as entries
-from agent import harness, memory
+from agent import embed, harness, memory
 
 log = logging.getLogger("agent.loop")
 
@@ -157,6 +157,7 @@ def run(llm, sink, settlement, tree, signature, agent_id, author, memory_enabled
         improved = candidate.total > best.total
         findings = best.critique["findings"]
         summary = findings[0]["issue"] if findings else "No critic findings"
+        hypothesis = changelog[0] if changelog else summary
         memory_entry = entries.build_entry(
             agent_id=agent_id,
             author=author,
@@ -164,7 +165,7 @@ def run(llm, sink, settlement, tree, signature, agent_id, author, memory_enabled
             kind="improvement" if improved else "regression",
             from_version=best.name,
             to_version=name,
-            hypothesis=changelog[0] if changelog else summary,
+            hypothesis=hypothesis,
             failure_pattern=summary,
             changelog=changelog,
             diff=diff,
@@ -174,6 +175,7 @@ def run(llm, sink, settlement, tree, signature, agent_id, author, memory_enabled
             system_prompt=SYSTEM_PROMPT,
             models={"generator": llm.models["generator"], "critic": llm.models["critic"]},
             test_suite_hash=harness.test_suite_hash(signature),
+            embedding=embed.embed(f"{hypothesis}\n{summary}"),
         )
         if improved:
             settlement.settle_improvement(memory_entry, candidate.node_id)

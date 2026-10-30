@@ -4,6 +4,27 @@
 
 Hackathon: CBIT Hacktoberfest 26 (30-31 Oct 2026). Team **Hocking**. Problem statement: *Decentralized, ZK-Attested Self-Improving Agent with Immutable Cross-Agent Memory.*
 
+## Problem statement
+
+Self-improving agents run inside closed environments, so users can't tell whether a claimed improvement is real, and what an agent learns from failure is thrown away. The brief asks for the **AutoEvolve Protocol**: an open-source framework where an agent runs a generate-critique-revise loop (V1, V2, V3), attests to its gains with zero-knowledge proofs, and publishes immutable snapshots to decentralized storage for other agents to learn from. It requires an iterative agent engine, a ZK proof of improvement, a decentralized memory registry, on-chain verification with a reward escrow, and a developer dashboard.
+
+## Architecture
+
+```
+ Agent A / B (Python)  --- events (SSE) --->  Bridge (FastAPI)  --->  Dashboard (Next.js)
+   generate, critique,                          |  pins entries
+   revise, harness score                        v
+        |                                    IPFS (Pinata)
+        |  EZKL proof, signed by the agent's wallet
+        v
+ Sepolia: MemoryRegistry -> Halo2Verifier
+          RewardEscrow pays the agent on a verified improvement
+        ^
+        |  Agent B reads entriesByTask / getEntry with its own wallet
+```
+
+Details and the trust model are in [docs/01-ARCHITECTURE.md](docs/01-ARCHITECTURE.md).
+
 ## The pitch in 20 seconds
 
 1. **Agent A** solves a task: Generate (V1) -> Critique -> Revise (V2, V3) with a changelog.
@@ -46,7 +67,59 @@ docs/         Plans for each track. Start here.
 
 ## Setup
 
-Per-track setup lives in each track doc. Shared env vars are listed in [docs/02-INTERFACES.md](docs/02-INTERFACES.md#environment). Copy `.env.example` to `.env`. Never commit secrets.
+Needs Python 3.11, Node 20+ and [Foundry](https://getfoundry.sh). Copy `.env.example` to `.env` and never commit it. Shared variables are listed in [docs/02-INTERFACES.md](docs/02-INTERFACES.md#6-environment).
+
+```bash
+python -m venv .venv
+.venv/Scripts/pip install -r agent/requirements.txt -r bridge/requirements.txt -r zk/requirements.txt   # bin/pip on Linux and macOS
+git submodule update --init
+```
+
+### Run offline, with no keys or network calls
+
+Every output is labelled `baked`.
+
+```bash
+OFFLINE=1 .venv/Scripts/python -m uvicorn bridge.app:app --port 8787
+BRIDGE_URL=http://127.0.0.1:8787 .venv/Scripts/python -m agent run --task lru-cache --agent A --offline
+cd dashboard && npm install && npm run dev     # http://localhost:3100
+```
+
+### Run with real models
+
+Needs `FEATHERLESS_API_KEY`. Add `--no-chain` to keep settlement baked.
+
+```bash
+.venv/Scripts/python -m agent run --task lru-cache --agent A --no-chain --run-id live-a
+.venv/Scripts/python -m agent seed-memory --run-id live-a     # build memory from that run
+.venv/Scripts/python -m agent experiment --task ttl-cache     # writes shared/baked/experiment.json
+```
+
+Without `--no-chain`, a run proves, pins and submits for real. That also needs `PINATA_JWT`, `SEPOLIA_RPC_URL`, the agent keys, deployed contract addresses and the proving keys in `zk/out/`.
+
+### Tests
+
+```bash
+.venv/Scripts/python -m pytest agent bridge
+cd contracts && forge test
+cd dashboard && npm test
+```
+
+## Deployed contracts
+
+Sepolia deployment is pending. Addresses will be listed here and in `shared/deployments.sepolia.json`.
+
+## Known limits
+
+- The proof covers the comparison over committed scores. It doesn't prove the harness ran honestly, so the test suite hash is stored in each entry for anyone to re-run.
+- `entryId` binds the CID to the entry on-chain, but the proof itself is not bound to the CID or the author.
+- The circuit doesn't range-check scores. The 0-100 limit is enforced in `zk/hash.py`.
+- LLM output isn't bit-identical at temperature 0, so we prove over the stored scores.
+- The harness runs candidate code in a subprocess with no secrets in its environment and sockets blocked, but it can read files on disk. It's not a security boundary.
+
+## Third-party libraries
+
+Python: `httpx`, `fastapi`, `uvicorn`, `web3`, `eth-hash`, `sentence-transformers`, `ezkl`, `torch`, `onnx`. Solidity: OpenZeppelin, `forge-std`. The dashboard's libraries are listed in [dashboard/README.md](dashboard/README.md). Models run through Featherless. All other code was written during the hackathon.
 
 ## License
 

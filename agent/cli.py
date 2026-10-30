@@ -1,4 +1,5 @@
 import argparse
+import json
 import logging
 import os
 import time
@@ -6,7 +7,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from agent import loop, memory
+from agent import experiment, loop, memory
 from agent.events import EventSink
 from agent.llm import FeatherlessClient, OfflineClient
 from agent.settlement import BakedSettlement, ChainSettlement
@@ -24,10 +25,14 @@ def parse_args(argv=None):
     run.add_argument("--memory", choices=["on", "off"], default="off")
     run.add_argument("--offline", action="store_true")
     run.add_argument("--chain", action="store_true", help="settle on-chain even with --offline LLM replay")
+    run.add_argument("--no-chain", action="store_true", help="live models with baked settlement")
     run.add_argument("--scenario", choices=["clean", "regression"], default="clean")
     run.add_argument("--run-id")
     seed = commands.add_parser("seed-memory")
     seed.add_argument("--run-id", required=True)
+    ab = commands.add_parser("experiment")
+    ab.add_argument("--task", default="ttl-cache")
+    ab.add_argument("--trials", type=int, default=3)
     return parser.parse_args(argv)
 
 
@@ -39,6 +44,11 @@ def main(argv=None):
         seeded = memory.seed_from_run(Path("runs") / args.run_id)
         print(f"seeded {len(seeded)} entries from {args.run_id}")
         return
+    if args.command == "experiment":
+        result = experiment.run(FeatherlessClient(), args.task, memory.retrieve_baked(), args.trials)
+        experiment.OUTPUT.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+        print(f"off {result['off']['mean_total']} on {result['on']['mean_total']} wrote {experiment.OUTPUT}")
+        return
     agent_id = f"agent{args.agent}"
     run_id = args.run_id or f"{args.task}-{agent_id}-{int(time.time())}"
 
@@ -48,7 +58,7 @@ def main(argv=None):
     tree = loop.Tree(sink)
     author = STUB_AUTHOR
     settlement = BakedSettlement(sink, tree)
-    if args.chain or not offline:
+    if args.chain or not (offline or args.no_chain):
         from eth_account import Account
 
         author = Account.from_key(os.environ[f"AGENT_{args.agent}_PRIVATE_KEY"]).address
