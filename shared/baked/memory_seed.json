@@ -1,0 +1,18 @@
+[
+  {
+    "entry_id": "0x5c0d9c67527d8ea022576538e1fba2702691202dcdb5cf2ea974c902c11b6c0b",
+    "cid": "baked-51097f272a59f3ee89c0bc77e3b7e33c",
+    "kind": "regression",
+    "tier": "Candidate",
+    "confidence": 0.5,
+    "summary": "lru-cache: Added `_sentinel` attribute initialized to `object()` in `__init__`.; Optimized `get` method to perform two dictionary lookups instead of three by using a sentinel value.; Replaced `if key in self.cache` with `value = self.cache.get(key, self._sentinel)` to check for cache hits."
+  },
+  {
+    "entry_id": "0xe6d16ed7dee1270830c75e53f300e89d583c03a3a3624038019961664884199b",
+    "cid": "baked-7030090e1c2050eddee5d035e996d097",
+    "kind": "improvement",
+    "tier": "Candidate",
+    "confidence": 0.5,
+    "summary": "lru-cache: Added validation in `__init__` to raise `ValueError` for negative capacity.; Added early return in `put` method for capacity less than or equal to zero."
+  }
+]
