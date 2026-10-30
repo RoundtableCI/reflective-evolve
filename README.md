@@ -1,4 +1,4 @@
-# AutoEvolve Protocol
+# Reflections
 
 > Self-improving agents you don't have to trust. They prove they improved, and they leave behind memory other agents can inherit.
 
@@ -14,7 +14,7 @@ Hackathon: CBIT Hacktoberfest 26 (30-31 Oct 2026). Team **Hocking**. Problem sta
 
 ## What makes this different from a generic entry
 
-| Generic entry | AutoEvolve |
+| Generic entry | Reflections |
 |---|---|
 | Log of past runs on IPFS | **Memory lifecycle**: entries earn trust tiers (candidate -> validated -> trusted) from verified reuse, and decay when unused |
 | Only successes stored | **Negative memory**: regressions are stored as "avoid X", which is what actually stops failure loops |

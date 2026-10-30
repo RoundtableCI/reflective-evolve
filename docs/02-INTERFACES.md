@@ -23,7 +23,7 @@ Schema in `shared/memory_entry.schema.json`.
 
 ```json
 {
-  "schema": "autoevolve.memory.v1",
+  "schema": "reflections.memory.v1",
   "entry_id": "0x<32 bytes hex>",
   "agent_id": "agentA",
   "agent_address": "0x...",
