@@ -1,10 +1,12 @@
 import json
+import re
 from pathlib import Path
 
 BAKED_MEMORY = Path(__file__).parent.parent / "shared" / "baked" / "memory_seed.json"
 TOKEN_BUDGET = 800
 CHARS_PER_TOKEN = 4
 TOP_K = 8
+AVOID_SLOTS = 2
 TIERS = ["Candidate", "Validated", "Trusted", "Canonical"]
 SHARED = Path(__file__).parent.parent / "shared"
 SIBLINGS = Path(__file__).parent / "tasks" / "siblings.json"
@@ -39,6 +41,21 @@ def seed_from_run(run_dir):
     return seeded
 
 
+def is_lesson(entry):
+    """Seeds are hand-written, and A/B attestations record a result rather than teach a fix."""
+    return not entry.get("seed") and re.fullmatch(r"V\d+", entry["to_version"]) is not None
+
+
+def select(found):
+    """Ranks by tier, confidence, then recency, and keeps room for negative memory."""
+    ranked = sorted(
+        found, key=lambda item: (TIERS.index(item["tier"]), item["confidence"], item["created_at"]), reverse=True
+    )
+    avoid = [item for item in ranked if item["kind"] == "regression"][:AVOID_SLOTS]
+    lessons = [item for item in ranked if item["kind"] != "regression"]
+    return avoid + lessons[: TOP_K - len(avoid)]
+
+
 def for_prompt(entry_id, cid, tier, confidence, entry):
     return {
         "entry_id": entry_id,
@@ -47,6 +64,7 @@ def for_prompt(entry_id, cid, tier, confidence, entry):
         "tier": tier,
         "confidence": confidence,
         "summary": summarise(entry),
+        "created_at": entry["created_at"],
     }
 
 
@@ -56,7 +74,7 @@ def retrieve_bridge(signature, get_json):
     return [
         for_prompt(item["entry_id"], item["cid"], item["tier"], item["confidence"], item["entry"])
         for item in ranked
-        if not item["entry"].get("seed")
+        if is_lesson(item["entry"])
     ]
 
 
@@ -77,11 +95,10 @@ def retrieve_chain(signature, rpc_url, registry_address, get_json):
             evidence = supported + contradicted
             confidence = supported / evidence if evidence else 0.5
             entry = get_json(f"/entry/{cid}")
-            if entry.get("seed"):
+            if not is_lesson(entry):
                 continue
             found.append(for_prompt("0x" + bytes(entry_id).hex(), cid, TIERS[tier], confidence, entry))
-    found.sort(key=lambda item: (TIERS.index(item["tier"]), item["confidence"]), reverse=True)
-    return found[:TOP_K]
+    return select(found)
 
 
 def prompt_block(memory):

@@ -113,3 +113,10 @@ def test_sse_frame_format():
     frame = sse_frame({"type": "x"})
     assert frame.startswith("data: ") and frame.endswith("\n\n")
     assert json.loads(frame[6:]) == {"type": "x"}
+
+
+def test_online_pin_returns_a_gateway_link(tmp_path, monkeypatch):
+    monkeypatch.setenv("PINATA_JWT", "jwt")
+    store = pinata(lambda request: httpx.Response(200, json={"data": {"cid": "bafyexamplecid"}}), tmp_path)
+    reply = TestClient(create_app(offline=False, store=store)).post("/pin", json=ENTRY).json()
+    assert reply["gateway_url"] == "https://gateway.pinata.cloud/ipfs/bafyexamplecid"

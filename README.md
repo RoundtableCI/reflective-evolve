@@ -115,6 +115,22 @@ On Sepolia, from `shared/deployments.sepolia.json`:
 | RewardEscrow | `0xaE091221A5B143e9aC0E76989Cc052D3708d1F31` |
 | Halo2Verifier | `0x83D106D8e5224DCd5Da23Ed2367bcc73723B35d2` |
 
+A real run with live models, recorded in `shared/baked/real-a.events.jsonl`:
+
+| Step | Scores | Sepolia transaction |
+|---|---|---|
+| V1 to V2, verified improvement, 0.001 ETH reward | 9400 to 9850 | [`0x8ddcec06…f307`](https://sepolia.etherscan.io/tx/0x8ddcec061ee779f3b337bf559508ebedbab436c6c1bf3360551b8fd85e8cf307) |
+| V2 to V3, stored as negative memory | 9850 to 9640 | [`0xc8e7ff50…6824`](https://sepolia.etherscan.io/tx/0xc8e7ff504bf3d72d31e891f7b223ba949335704fd880f7675a2d6b797e6d6824) |
+
+Agent B then read 8 entries directly from the registry with its own wallet, including one Avoid entry, and ran `ttl-cache`. Its run is recorded in `shared/baked/real-b.events.jsonl`:
+
+| Step | Scores | Sepolia transaction |
+|---|---|---|
+| V1 to V2, stored as negative memory | 9685 to 0 | [`0x944704f9…c307`](https://sepolia.etherscan.io/tx/0x944704f9ff3e7634feaa428c5863078e14cc1ab4552bffdb691cff7ab96ac307) |
+| V1 to V3, verified improvement, 0.001 ETH reward | 9685 to 10000 | [`0xe0792726…394a`](https://sepolia.etherscan.io/tx/0xe0792726036ab794c804d909c2e301685356cec7656310302034421db70a394a) |
+
+Agent B then posted evidence on-chain for all 8 inherited entries, which moved each one to `Validated` or kept it there. Evidence is per run, so it credits every inherited entry, not only the ones that helped.
+
 ## A/B result
 
 Agent B's first attempt at `ttl-cache`, 5 trials each way, using one lesson from Agent A's live `lru-cache` run. Trial count and reporting were fixed before the run. Results and every generated solution are in `shared/baked/`.
