@@ -53,7 +53,7 @@ export function EntryAudit({ entry, sample, onClose }: { entry: MemoryEntry; sam
           {sample ? (
             <>
               <dt>chain</dt>
-              <dd className="notice">baked, no tx</dd>
+              <dd className="notice">sample, no tx</dd>
             </>
           ) : null}
         </dl>

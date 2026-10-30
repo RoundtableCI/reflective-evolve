@@ -1,5 +1,7 @@
 // The page transition: water spreads from the click until it covers the screen, the route
 // changes underneath, then it drains from the same point to reveal the next page.
+import type { FloodTone } from "./palettes";
+
 const FILL_MS = 950;
 const DRAIN_MS = 900;
 const EDGE_MARGIN = 160;
@@ -20,6 +22,10 @@ uniform vec2 origin;
 uniform float front;
 uniform float drained;
 uniform float time;
+uniform vec3 deep;
+uniform vec3 shallow;
+uniform vec3 ring;
+uniform vec3 foam;
 
 void main() {
   vec2 p = v * size - origin;
@@ -44,8 +50,8 @@ void main() {
   float crest = exp(-pow((r - edge) / 46.0, 2.0)) + exp(-pow((r - hole) / 58.0, 2.0)) * step(0.001, drained);
   float depth = 0.5 + 0.5 * sin(v.y * 3.0 + warp * 0.03 + time * 0.6);
 
-  vec3 water = mix(vec3(0.027, 0.035, 0.051), vec3(0.102, 0.153, 0.212), depth * 0.7);
-  vec3 color = water + vec3(0.93, 0.95, 0.965) * (rings * 0.2 + crest * 0.5);
+  vec3 water = mix(deep, shallow, depth * 0.85);
+  vec3 color = water + ring * rings * 0.6 + foam * crest * 0.5;
   gl_FragColor = vec4(color * alpha, alpha);
 }`;
 
@@ -67,6 +73,7 @@ export function playFlood(
   y: number,
   onCovered: () => Promise<void>,
   onDone: () => void,
+  tone: FloodTone,
 ) {
   const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!gl) return false;
@@ -91,6 +98,10 @@ export function playFlood(
   gl.viewport(0, 0, width, height);
   gl.uniform2f(gl.getUniformLocation(program, "size"), width, height);
   gl.uniform2f(gl.getUniformLocation(program, "origin"), x, height - y);
+  gl.uniform3fv(gl.getUniformLocation(program, "deep"), tone.deep);
+  gl.uniform3fv(gl.getUniformLocation(program, "shallow"), tone.shallow);
+  gl.uniform3fv(gl.getUniformLocation(program, "ring"), tone.ring);
+  gl.uniform3fv(gl.getUniformLocation(program, "foam"), tone.crest);
   const front = gl.getUniformLocation(program, "front");
   const drained = gl.getUniformLocation(program, "drained");
   const time = gl.getUniformLocation(program, "time");

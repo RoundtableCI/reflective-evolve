@@ -31,22 +31,6 @@ function CountUp({ value }: { value: number }) {
   return <>{shown}</>;
 }
 
-export function RadarMini({ version, color }: { version: VersionScore; color: string }) {
-  const center = 20;
-  const reach = 17;
-  const points = version.scores.map((score, i) => {
-    const angle = (i * Math.PI) / 2 - Math.PI / 2;
-    const length = (score / 100) * reach;
-    return `${(center + Math.cos(angle) * length).toFixed(1)},${(center + Math.sin(angle) * length).toFixed(1)}`;
-  });
-  return (
-    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M20 3v34M3 20h34" stroke="var(--line-strong)" />
-      <polygon points={points.join(" ")} fill="none" stroke={color} strokeWidth="1.5" />
-    </svg>
-  );
-}
-
 export function ScoreRibbon({ run }: { run: RunState }) {
   const versions = versionScores(run);
   const good = versions.filter((v) => !isRegressed(run, v.version));
@@ -86,11 +70,6 @@ export function ScoreRibbon({ run }: { run: RunState }) {
               {verified ? <Glyph name="tick" size={12} /> : null} +<CountUp value={gain} />
             </div>
           ) : null}
-          <div className="radars">
-            {versions.map((v, i) => (
-              <RadarMini key={v.version} version={v} color={color(v, i)} />
-            ))}
-          </div>
         </div>
       </div>
     </section>

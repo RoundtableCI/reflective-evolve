@@ -158,9 +158,9 @@ export function TierBadge({ tier }: { tier: Tier }) {
 }
 
 const SOURCES: Record<Source, { glyph: GlyphName; text: string }> = {
-  live: { glyph: "live", text: "live" },
-  replay: { glyph: "play", text: "replay" },
-  baked: { glyph: "sample", text: "baked" },
+  live: { glyph: "live", text: "Live" },
+  replay: { glyph: "play", text: "Replay" },
+  baked: { glyph: "sample", text: "Sample data" },
 };
 
 export function LiveBadge({ source, suffix }: { source: Source; suffix?: string }) {

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
+import { bakedRun } from "@/lib/baked";
 import { useRuns } from "@/lib/store";
 import { trackGlassLight } from "./GlassNav";
 import { LiveBadge } from "./ui";
@@ -10,22 +11,15 @@ import { LiveBadge } from "./ui";
 export function Dock() {
   const pathname = usePathname();
   const router = useRouter();
-  const { activeRunId, runIds, sourceOf, playback, bridgeConfigured, live, connectLive, disconnectLive } = useRuns();
-  const [solid, setSolid] = useState(false);
-
-  useEffect(() => {
-    if (solid) document.documentElement.dataset.glass = "solid";
-    else delete document.documentElement.dataset.glass;
-  }, [solid]);
-
+  const { activeRunId, runIds, runs, liveRuns, sourceOf, playback, bridgeConfigured, live, connectLive, disconnectLive } = useRuns();
   const base = `/run/${activeRunId}`;
   const tabs = [
     { href: base, label: "Run", match: (p: string) => /^\/run\/[^/]+$/.test(p) },
-    { href: `${base}/diff`, label: "Diff", match: (p: string) => p.endsWith("/diff") },
+    { href: `${base}/diff`, label: "Changes", match: (p: string) => p.endsWith("/diff") },
     { href: `${base}/proof`, label: "Proof", match: (p: string) => p.endsWith("/proof") },
     { href: "/memory", label: "Memory", match: (p: string) => p === "/memory" },
-    { href: "/experiment", label: "A/B", match: (p: string) => p === "/experiment" },
-    { href: "/chain", label: "Chain", match: (p: string) => p === "/chain" },
+    { href: "/experiment", label: "Compare", match: (p: string) => p === "/experiment" },
+    { href: "/chain", label: "On-chain", match: (p: string) => p === "/chain" },
   ];
 
   const onRunChange = (id: string) => {
@@ -34,13 +28,23 @@ export function Dock() {
   };
 
   const onRunScreen = pathname.startsWith("/run/");
+
+  // A run that starts while connected takes the stage. Finished ones from the bridge's history do not.
+  const newest = liveRuns[liveRuns.length - 1];
+  const followNewest = onRunScreen && newest !== undefined && runs[newest]?.phase === "running";
+  const follow = useRef(onRunChange);
+  follow.current = onRunChange;
+  useEffect(() => {
+    if (followNewest) follow.current(newest);
+  }, [followNewest, newest]);
+
   const source = onRunScreen ? sourceOf(activeRunId) : live === "on" ? "live" : "baked";
   const replaying = onRunScreen && playback.runId === activeRunId && playback.playing;
 
   return (
     <header className="dock frost">
-      <Link href="/" className="wordmark">
-        Reflections
+      <Link href="/" className="wordmark" aria-label="Reflections">
+        Reflect<span className="moon-i">ı</span>ons
       </Link>
       <div className="dock-tools">
         <label>
@@ -48,7 +52,7 @@ export function Dock() {
           <select className="select" value={activeRunId} onChange={(e) => onRunChange(e.target.value)}>
             {runIds.map((id) => (
               <option key={id} value={id}>
-                {id}
+                {bakedRun(id)?.title ?? id}
               </option>
             ))}
           </select>
@@ -63,9 +67,6 @@ export function Dock() {
             {live === "off" ? "Connect live" : live === "lost" ? "Reconnecting" : "Disconnect"}
           </button>
         ) : null}
-        <button type="button" className="toggle" aria-pressed={solid} onClick={() => setSolid(!solid)}>
-          Solid glass
-        </button>
         <LiveBadge source={source} suffix={replaying ? `x${playback.speed}` : undefined} />
       </div>
       <nav className="tabs" aria-label="Screens" onPointerMove={trackGlassLight}>

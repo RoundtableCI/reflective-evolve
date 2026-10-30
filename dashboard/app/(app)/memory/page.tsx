@@ -44,11 +44,10 @@ export default function MemoryPage() {
     <>
       <header className="page-head">
         <div>
-          <span className="label">Exhibit 04</span>
-          <h1>Memory registry</h1>
+          <h1>Memory</h1>
+          <p>Lessons agents leave for each other. Trust rises from candidate to canonical as others reuse them. Dashed boxes are mistakes to avoid.</p>
         </div>
         <div className="flex items-center gap-4">
-          <span className="notice">Rows are tiers. Dashed line: supersedes. Dashed box: unverified or contradicted.</span>
           <button type="button" className="btn" aria-pressed={asList} onClick={() => setAsList(!asList)}>
             View as list
           </button>

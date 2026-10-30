@@ -120,6 +120,12 @@ export function ExperimentCompare() {
 
   return (
     <>
+      <header className="page-head">
+        <div>
+          <h1>Does memory help?</h1>
+          <p>The same agent on the same task, once starting from nothing and once with memory from another agent.</p>
+        </div>
+      </header>
       {sample ? <SampleNote /> : null}
       <section className="ab-head">
         <div className="ab-arm">
@@ -135,7 +141,7 @@ export function ExperimentCompare() {
             <StatusBadge status="verified" />
             <span className="notice">V1 of trial {proven.trial}, each arm</span>
           </span>
-          <HashChip value={proven.tx} href={sample ? undefined : etherscanTx(proven.tx)} note={sample ? "baked, no tx" : undefined} />
+          <HashChip value={proven.tx} href={sample ? undefined : etherscanTx(proven.tx)} note={sample ? "sample, no tx" : undefined} />
         </div>
         <div className="ab-arm" data-side="right">
           <span className="label">Agent B, {task_signature}</span>

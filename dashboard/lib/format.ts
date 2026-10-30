@@ -7,7 +7,9 @@ const TIERS: Tier[] = ["candidate", "validated", "trusted", "canonical"];
 
 export const totalScore = (scores: readonly number[]) => scores.reduce((sum, value, i) => sum + value * WEIGHTS[i], 0);
 
-export const normaliseTier = (tier: Tier | number): Tier => (typeof tier === "number" ? TIERS[tier] ?? "candidate" : tier);
+// The contract enum arrives as a number, or as a name such as "Validated".
+export const normaliseTier = (tier: string | number): Tier =>
+  typeof tier === "number" ? TIERS[tier] ?? "candidate" : TIERS.find((name) => name === tier.toLowerCase()) ?? "candidate";
 
 export const truncateHash = (value: string, head = 6, tail = 4) =>
   value.length <= head + tail + 1 ? value : `${value.slice(0, head)}…${value.slice(-tail)}`;
