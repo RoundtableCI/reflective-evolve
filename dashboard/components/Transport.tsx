@@ -1,6 +1,7 @@
 "use client";
 
 import { useRuns } from "@/lib/store";
+import { rippleChange } from "./Ripple";
 import { Glyph } from "./ui";
 
 const SPEEDS = [2, 4, 8];
@@ -21,7 +22,7 @@ export function Transport({ runId }: { runId: string }) {
           {playback.playing ? "Pause" : "Resume"}
         </button>
       ) : null}
-      <button type="button" className="btn" onClick={() => restart(runId)}>
+      <button type="button" className="btn" onClick={() => rippleChange(() => restart(runId))}>
         <Glyph name={current ? "restart" : "play"} />
         {current ? "Restart" : "Watch this run"}
       </button>

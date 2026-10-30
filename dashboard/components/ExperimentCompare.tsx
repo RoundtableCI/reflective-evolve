@@ -1,178 +1,176 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { bakedExperiment, entryById } from "@/lib/baked";
 import { etherscanTx } from "@/lib/chain";
-import { AXES } from "@/lib/format";
-import { useRuns } from "@/lib/store";
-import { Develop, HashChip, SampleNote, StatusBadge, TierBadge } from "./ui";
+import { experiment, failureRows, isProven, lessons, median, testName } from "@/lib/experiment";
+import { AXES, promptBlock } from "@/lib/format";
+import { BarValue, MirrorChart, WhyScore } from "./charts";
+import { Develop, Glyph, HashChip, StatusBadge, TierBadge } from "./ui";
 
-const SERIES_DASH = ["", "6 4", "2 3"];
+const { proven, off, on, trials, task_signature } = experiment;
+const MAX_TOTAL = 10000;
 
-function MirrorBars() {
-  const { proven } = bakedExperiment;
+function TrialChart() {
+  const gain = on.mean_total - off.mean_total;
   return (
-    <div className="ab-chart" role="img" aria-label="V1 score per axis, without memory against with memory">
-      {AXES.map((axis, i) => (
-        <div className="ab-row" key={axis}>
-          <div className="ab-bar" data-side="left">
-            <i style={{ width: `${proven.off[i] * 0.86}%` }} />
-            <b style={{ right: `calc(${proven.off[i] * 0.86}% + 8px)` }}>{proven.off[i]}</b>
-          </div>
-          <span className="label">{axis}</span>
-          <div className="ab-bar" data-side="right">
-            <i style={{ width: `${proven.on[i] * 0.86}%` }} />
-            <b style={{ left: `calc(${proven.on[i] * 0.86}% + 8px)` }}>{proven.on[i]}</b>
-          </div>
-        </div>
-      ))}
-    </div>
+    <section className="ab-section">
+      <h2 className="label mb-1">
+        All {trials} trials, total score out of {MAX_TOTAL}
+      </h2>
+      <MirrorChart
+        heads
+        max={MAX_TOTAL}
+        reach={72}
+        seam={176}
+        label={`Total score by trial, without memory against with memory: ${off.totals.map((total, i) => `trial ${i + 1}, ${total} to ${on.totals[i]}`).join("; ")}.`}
+        rows={off.totals.map((total, i) => ({
+          name: i + 1 === proven.trial ? `Trial ${i + 1}, headline` : `Trial ${i + 1}`,
+          off: total,
+          on: on.totals[i],
+          gain: `+${on.totals[i] - total}`,
+          strong: i + 1 === proven.trial,
+        }))}
+      />
+      <p className="notice mt-2">
+        Each row is one attempt at the same task. Trial {proven.trial} is the headline because its gain is the middle of the {trials}, so the one very low score of{" "}
+        {Math.min(...off.totals)} can&apos;t inflate it. Averages would show +{gain}.
+      </p>
+    </section>
   );
 }
 
-function ConfidenceChart() {
-  const [mounted, setMounted] = useState(false);
-  const [asTable, setAsTable] = useState(false);
-  useEffect(() => setMounted(true), []);
-
-  const rows = bakedExperiment.confidence[0].points.map((point, i) => ({
-    day: point.day,
-    ...Object.fromEntries(bakedExperiment.confidence.map((series, s) => [`s${s}`, series.points[i].confidence])),
-  }));
+function FailureChart() {
+  const all = failureRows(experiment);
+  const rare = all.filter((row) => row.off <= 1 && row.on === 0);
+  const rows = all.filter((row) => !rare.includes(row));
 
   return (
-    <>
-      <div className="mb-1 flex items-center justify-between gap-3">
-        <h2 className="label">Confidence of inherited entries, last 20 days</h2>
-        <button type="button" className="toggle" aria-pressed={asTable} onClick={() => setAsTable(!asTable)}>
-          Table
-        </button>
-      </div>
-      {asTable ? (
-        <table className="ledger">
-          <thead>
-            <tr className="label">
-              <th scope="col">Entry</th>
-              <th scope="col">Now</th>
-            </tr>
-          </thead>
-          <tbody>
-            {bakedExperiment.confidence.map((series) => (
-              <tr key={series.entry_id}>
-                <td>{series.label}</td>
-                <td className="mono">{series.points[series.points.length - 1].confidence}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <>
-          <div style={{ height: 136 }}>
-            {mounted ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={rows} margin={{ top: 6, right: 8, bottom: 0, left: -18 }}>
-                  <CartesianGrid vertical={false} stroke="rgb(255 255 255 / 0.08)" />
-                  <XAxis dataKey="day" tick={{ fill: "#b4bec9", fontSize: 11 }} stroke="rgb(255 255 255 / 0.28)" tickFormatter={(d) => (d === 0 ? "today" : `${d}d`)} />
-                  <YAxis domain={[0, 1]} ticks={[0, 0.5, 1]} tick={{ fill: "#b4bec9", fontSize: 11 }} stroke="rgb(255 255 255 / 0.28)" />
-                  <Tooltip
-                    contentStyle={{ background: "#141a22", border: "1px solid rgb(255 255 255 / 0.28)", borderRadius: 0, fontSize: 12 }}
-                    labelFormatter={(d) => `${d} days`}
-                    formatter={(value, name) => [value as number, bakedExperiment.confidence[Number(String(name).slice(1))].label]}
-                  />
-                  {bakedExperiment.confidence.map((series, s) => (
-                    <Line
-                      key={series.entry_id}
-                      dataKey={`s${s}`}
-                      type="stepAfter"
-                      stroke="#eef2f6"
-                      strokeWidth={2}
-                      strokeDasharray={SERIES_DASH[s]}
-                      dot={false}
-                      connectNulls={false}
-                      isAnimationActive={false}
-                    />
-                  ))}
-                </LineChart>
-              </ResponsiveContainer>
-            ) : null}
+    <section>
+      <h2 className="label mb-1">Tests that failed, out of {trials} trials</h2>
+      <MirrorChart
+        heads
+        lowerIsBetter
+        max={trials}
+        reach={72}
+        seam={148}
+        label={`Failures by test: ${rows.map((row) => `${testName(row.test)}, ${row.off} without memory, ${row.on} with memory`).join("; ")}.`}
+        rows={rows.map((row) => ({
+          name: testName(row.test),
+          off: row.off,
+          on: row.on,
+          gain: row.on === row.off ? undefined : `${Math.abs(row.on - row.off)} ${row.on < row.off ? "fewer" : "more"}`,
+        }))}
+      />
+      <p className="notice mt-2">
+        {rare.length} other tests failed once without memory and never with it. Memory fixed the failures its lesson covered, left the TTL check failing and added
+        a boundary mistake. Five trials on one task is a small sample, and part of the gain comes from efficiency and quality, which the lesson does not address.
+      </p>
+      {proven.tx ? (
+        <p className="notice mt-2">
+          <a className="inline-flex items-center gap-1 underline underline-offset-2" href={etherscanTx(proven.tx)} target="_blank" rel="noreferrer">
+            Median pair proven on-chain: {proven.off_total} to {proven.on_total}
+            <Glyph name="external" size={12} />
+          </a>{" "}
+          {proven.on_total} is that one pair&apos;s score. The median total with memory across all trials is {median(on.totals)}.
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+function Lessons() {
+  const inherited = lessons(experiment);
+  return (
+    <section>
+      <h2 className="label mb-1">Inherited {inherited.length === 1 ? "lesson" : "lessons"}</h2>
+      {inherited.map((lesson) => (
+        <article key={lesson.entry_id}>
+          <div className="flex items-center justify-between gap-3 py-1">
+            <TierBadge tier={lesson.tier} />
+            <span className="notice">from {lesson.task}</span>
           </div>
-          <ul className="mt-1 flex flex-wrap gap-x-4">
-            {bakedExperiment.confidence.map((series, s) => (
-              <li key={series.entry_id} className="notice flex items-center gap-2">
-                <svg width="22" height="4" aria-hidden="true">
-                  <line x1="0" y1="2" x2="22" y2="2" stroke="#eef2f6" strokeWidth="2" strokeDasharray={SERIES_DASH[s]} />
-                </svg>
-                {entryById(series.entry_id)?.fix_summary}
-              </li>
+          <ul className="lesson-fixes">
+            {lesson.fixes.map((fix) => (
+              <li key={fix}>{fix}</li>
             ))}
           </ul>
-        </>
-      )}
-    </>
+          <div className="mt-2 grid gap-1">
+            <span className="notice">Confidence</span>
+            <BarValue value={lesson.confidence} max={1} text={lesson.confidence.toFixed(2)} />
+          </div>
+          <p className="notice mt-2">No reuse is recorded yet, so confidence has no history to chart.</p>
+          <details className="raw mt-2">
+            <summary>What Agent B received</summary>
+            <pre>{promptBlock(lesson.kind, lesson.tier, lesson.summary)}</pre>
+          </details>
+        </article>
+      ))}
+    </section>
   );
 }
 
 export function ExperimentCompare() {
-  const { live } = useRuns();
-  const sample = live !== "on";
-  const { proven, off, on, inherited, task_signature, trials } = bakedExperiment;
+  const proofed = isProven(experiment);
 
   return (
     <>
       <header className="page-head">
         <div>
           <h1>Does memory help?</h1>
-          <p>The same agent on the same task, once starting from nothing and once with memory from another agent.</p>
+          <p>
+            Agent B&apos;s first attempt at {task_signature}, {trials} trials each way, starting from nothing or with memory from Agent A.
+          </p>
         </div>
       </header>
-      {sample ? <SampleNote /> : null}
-      <section className="ab-head">
+      <section className="ab-head" data-proven={proofed}>
         <div className="ab-arm">
-          <span className="label">Agent B, {task_signature}</span>
+          <span className="label">Agent B, trial {proven.trial}</span>
           <h2>Without memory</h2>
-          <p className="axis-value mt-1">{proven.off_total}</p>
+          <div className="mt-1">
+            <WhyScore scores={proven.off}>
+              <span className="axis-value" data-tone="worse">
+                {proven.off_total}
+              </span>
+            </WhyScore>
+          </div>
         </div>
         <div className="grid justify-items-center">
-          <Develop proven className="display ab-delta">
+          <Develop proven={proofed} className="display ab-delta">
             +{proven.delta}
           </Develop>
           <span className="flex items-center gap-2">
-            <StatusBadge status="verified" />
-            <span className="notice">V1 of trial {proven.trial}, each arm</span>
+            <StatusBadge status={proofed ? "verified" : "measured"} />
+            <span className="notice">
+              Median gain, trial {proven.trial} of {trials}
+            </span>
           </span>
-          <HashChip value={proven.tx} href={sample ? undefined : etherscanTx(proven.tx)} note={sample ? "sample, no tx" : undefined} />
+          {proven.tx ? <HashChip value={proven.tx} href={etherscanTx(proven.tx)} /> : null}
         </div>
         <div className="ab-arm" data-side="right">
-          <span className="label">Agent B, {task_signature}</span>
+          <span className="label">Agent B, trial {proven.trial}</span>
           <h2>With inherited memory</h2>
-          <p className="axis-value mt-1">{proven.on_total}</p>
+          <div className="mt-1">
+            <WhyScore scores={proven.on} align="right">
+              <span className="axis-value" data-tone="better">
+                {proven.on_total}
+              </span>
+            </WhyScore>
+          </div>
         </div>
       </section>
-      <MirrorBars />
-      <div className="ab-totals notice">
-        <span>Mean of {trials} trials, not proven: {off.mean_total}</span>
-        <span>Mean of {trials} trials, not proven: {on.mean_total}</span>
-      </div>
+      <MirrorChart
+        max={100}
+        label={`V1 score per axis in trial ${proven.trial}, without memory against with memory: ${AXES.map((axis, i) => `${axis} ${proven.off[i]} to ${proven.on[i]}`).join(", ")}.`}
+        rows={AXES.map((axis, i) => ({
+          name: axis,
+          off: proven.off[i],
+          on: proven.on[i],
+          gain: proven.on[i] === proven.off[i] ? undefined : `+${proven.on[i] - proven.off[i]}`,
+        }))}
+      />
+      <TrialChart />
       <div className="ab-lower">
-        <section>
-          <h2 className="label mb-1">Inherited entries</h2>
-          <ul>
-            {inherited.map((id) => {
-              const entry = entryById(id);
-              if (!entry) return null;
-              return (
-                <li key={id} className="flex items-baseline justify-between gap-3 border-t border-white/10 py-1">
-                  <span className="text-[13px] leading-tight">{entry.fix_summary}</span>
-                  <TierBadge tier={entry.tier} />
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-        <section>
-          <ConfidenceChart />
-        </section>
+        <Lessons />
+        <FailureChart />
       </div>
     </>
   );

@@ -255,7 +255,7 @@ export const versionScores = (run: RunState): VersionScore[] =>
     .map((node) => ({ version: node.version, scores: node.scores as Scores, total: node.total as number }));
 
 export const isVerified = (run: RunState, version: string) =>
-  run.proofs.some((proof) => proof.to === version && proof.step >= 4 && !proof.failed);
+  !run.baked && run.proofs.some((proof) => proof.to === version && proof.step >= 4 && !proof.failed);
 
 export const isRegressed = (run: RunState, version: string) => run.regressions.some((r) => r.to === version);
 

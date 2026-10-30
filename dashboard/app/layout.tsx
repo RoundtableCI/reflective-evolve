@@ -11,11 +11,12 @@ import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import { FloodProvider } from "@/components/Flood";
+import { Ripple } from "@/components/Ripple";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Reflections",
-  description: "Self-improving agents you don't have to trust. They prove they improved, and they leave behind memory other agents can inherit.",
+  description: "An AutoEvolve protocol. Self-improving agents you don't have to trust. They prove they improved, and they leave behind memory other agents can inherit.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <FloodProvider>{children}</FloodProvider>
+        <Ripple />
       </body>
     </html>
   );

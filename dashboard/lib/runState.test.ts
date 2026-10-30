@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import baked from "../mock/baked.json";
 import type { RunEvent, Scores } from "./events";
 import { formatEth, normaliseTier, totalScore, truncateHash } from "./format";
-import { boundsFor, buildGraph } from "./runLayout";
+import { columnsFor } from "./runLayout";
 import { applyEvent, emptyRun, isRegressed, isVerified, runStatus, versionEntries, versionScores } from "./runState";
 
 const replay = (id: string) => {
@@ -20,7 +20,8 @@ describe("scores", () => {
   it("every baked total matches its vector", () => {
     for (const run of baked.runs) {
       for (const event of run.events as RunEvent[]) {
-        if (event.type === "node.updated" && event.data.scores) {
+        // The agent reports the harness scores first, then the total once quality is in.
+        if (event.type === "node.updated" && event.data.scores && event.data.total !== undefined) {
           expect(event.data.total).toBe(totalScore(event.data.scores as Scores));
         }
       }
@@ -92,12 +93,12 @@ describe("format", () => {
   });
 });
 
-describe("experiment", () => {
-  it("keeps the proven delta separate from the means", () => {
-    const { proven, off, on } = baked.experiment;
-    expect(proven.delta).toBe(proven.on_total - proven.off_total);
-    expect(proven.delta).toBe(2595);
-    expect(on.mean_total - off.mean_total).not.toBe(proven.delta);
+describe("recorded offline run", () => {
+  it("keeps its real scores but is never shown as verified", () => {
+    const run = replay("live-a");
+    expect(run.baked).toBe(true);
+    expect(versionScores(run).map((v) => v.total)).toEqual([9250, 10000]);
+    expect(isVerified(run, "V2")).toBe(false);
   });
 });
 
@@ -166,43 +167,36 @@ describe("the agent's real stream", () => {
   });
 });
 
-describe("tree layout", () => {
-  const SIZE = { full: { width: 118, height: 64 }, small: { width: 78, height: 44 } };
+describe("version columns", () => {
+  const nodeIds = (column: ReturnType<typeof columnsFor>[number]) =>
+    [column.code, column.score, column.critique, ...column.settlement].flatMap((node) => (node ? [node.id] : []));
 
-  const overlaps = (run: ReturnType<typeof recordedRun>) => {
-    const boxes = buildGraph(run, null, () => {})
-      .nodes.filter((node) => node.type === "run")
-      .map((node) => ({ id: node.id, ...node.position, ...SIZE[(node.data as { small: boolean }).small ? "small" : "full"] }));
-    return boxes.flatMap((a, i) =>
-      boxes
-        .slice(i + 1)
-        .filter((b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height)
-        .map((b) => `${a.id}/${b.id}`),
-    );
-  };
-
-  it("never stacks one node on another", () => {
-    expect(overlaps(recordedRun())).toEqual([]);
-    for (const run of baked.runs) expect(overlaps(replay(run.id))).toEqual([]);
-  });
-
-  it("keeps a failed version readable when the one after it also fails", () => {
-    const second: RunEvent = { ...recorded[0], type: "regression.recorded", data: { from: "V1", to: "V3", reason: "lower", entry_id: "0xother" } };
-    expect(overlaps(applyEvent(recordedRun(), second))).toEqual([]);
-  });
-
-  it("marks which version was kept, and starts settlement edges at the score", () => {
-    const run = recordedRun();
-    const { nodes, edges } = buildGraph(run, null, () => {});
-    expect(nodes.find((node) => node.id === "n5")?.data.kept).toBe("V1");
-    expect(edges.find((edge) => edge.target === "n12")?.source).toBe("n10");
-  });
-
-  it("frames every node", () => {
-    const run = recordedRun();
-    const bounds = boundsFor(run);
-    for (const node of buildGraph(run, null, () => {}).nodes) {
-      if (node.type === "run") expect(node.position.y + 64).toBeLessThanOrEqual(bounds.y + bounds.height);
+  it("places every step in exactly one column", () => {
+    for (const run of [recordedRun(), ...baked.runs.map((r) => replay(r.id))]) {
+      const placed = columnsFor(run).flatMap(nodeIds).sort();
+      expect(placed).toEqual(run.order.filter((id) => id !== "retrieve").sort());
     }
+  });
+
+  it("sinks a failed version and names the one that was kept", () => {
+    const [, second] = columnsFor(recordedRun());
+    expect(second).toMatchObject({ version: "V2", state: "crack", kept: "V1", gain: undefined });
+  });
+
+  it("measures gain from the last version that held", () => {
+    const [first, , third] = columnsFor(recordedRun());
+    expect(third.gain).toBe((third.score?.total as number) - (first.score?.total as number));
+  });
+
+  it("links a critique to the revise it produced", () => {
+    const [first, second] = columnsFor(recordedRun());
+    expect(first.feedsNext).toBe(true);
+    // V3 branches from V1, so the critique of V2 fed nothing.
+    expect(second.feedsNext).toBe(false);
+  });
+
+  it("marks the version the run kept", () => {
+    const run = replay("run-b-ttl-on");
+    expect(columnsFor(run).filter((column) => column.final).map((column) => column.version)).toEqual([run.finalVersion]);
   });
 });

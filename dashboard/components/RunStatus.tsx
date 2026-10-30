@@ -2,6 +2,7 @@
 
 import { runStatus, type RunState } from "@/lib/runState";
 import { useRuns } from "@/lib/store";
+import { OFFLINE_NOTE } from "./ui";
 
 // The one live region for the run view: what is happening now, and how far to trust it.
 export function RunStatus({ run }: { run: RunState }) {
@@ -20,8 +21,8 @@ export function RunStatus({ run }: { run: RunState }) {
       ) : null}
       {lost ? <p className="notice">Lost the live stream. Reconnecting.</p> : null}
       {replaying ? <p className="notice">Replaying a recorded run</p> : null}
-      {sourceOf(run.id) === "baked" ? <p className="notice">Sample data. No transaction exists.</p> : null}
-      {run.order.length ? <p className="notice run-status-hint">Select any step for details.</p> : null}
+      {sourceOf(run.id) === "baked" ? <p className="notice">Sample data. No transaction exists.</p> : run.baked ? <p className="notice">{OFFLINE_NOTE}</p> : null}
+      {run.order.length ? <p className="notice">Select any step for details.</p> : null}
     </div>
   );
 }

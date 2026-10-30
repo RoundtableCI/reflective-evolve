@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { bakedRun } from "@/lib/baked";
+import { REAL_RUN_ID, bakedRun } from "@/lib/baked";
 import { useRuns } from "@/lib/store";
 import { trackGlassLight } from "./GlassNav";
-import { LiveBadge } from "./ui";
+import { rippleChange } from "./Ripple";
+import { Glyph, LiveBadge } from "./ui";
 
 export function Dock() {
   const pathname = usePathname();
   const router = useRouter();
-  const { activeRunId, runIds, runs, liveRuns, sourceOf, playback, bridgeConfigured, live, connectLive, disconnectLive } = useRuns();
+  const { activeRunId, runIds, runs, liveRuns, sourceOf, playback, bridgeConfigured, live, connectLive, disconnectLive, restart } = useRuns();
   const base = `/run/${activeRunId}`;
   const tabs = [
     { href: base, label: "Run", match: (p: string) => /^\/run\/[^/]+$/.test(p) },
@@ -38,7 +39,8 @@ export function Dock() {
     if (followNewest) follow.current(newest);
   }, [followNewest, newest]);
 
-  const source = onRunScreen ? sourceOf(activeRunId) : live === "on" ? "live" : "baked";
+  // Compare reads the recorded experiment, whatever the bridge is doing.
+  const source = pathname === "/experiment" ? "recorded" : onRunScreen ? sourceOf(activeRunId) : live === "on" ? "live" : "baked";
   const replaying = onRunScreen && playback.runId === activeRunId && playback.playing;
 
   return (
@@ -57,6 +59,17 @@ export function Dock() {
             ))}
           </select>
         </label>
+        <button
+          type="button"
+          className="toggle inline-flex items-center gap-1.5"
+          onClick={() => {
+            rippleChange(() => restart(REAL_RUN_ID));
+            router.push(`/run/${REAL_RUN_ID}`);
+          }}
+        >
+          <Glyph name="play" size={11} />
+          Play real run
+        </button>
         {bridgeConfigured ? (
           <button
             type="button"

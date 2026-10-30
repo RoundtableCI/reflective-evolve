@@ -237,7 +237,6 @@ function entry(key, spec) {
     created_at: created,
     evidence,
     promotions,
-    royalty_wei: String(supported * 300000000000000),
     reward_wei: spec.kind === "regression" ? "0" : "1000000000000000",
   };
 }
@@ -253,7 +252,7 @@ const memory = [
     evidence: [
       { after: 4, supported: true, by: "A", note: "rate-limiter V1 kept its zero-limit guard" },
       { after: 11, supported: true, by: "B", note: "ttl-cache V1 passed the zero-capacity tests" },
-      { after: 18, supported: true, by: "B", note: "ttl-cache gained 2595 with this entry inherited" },
+      { after: 18, supported: true, by: "B", note: "ttl-cache V2 kept the zero-capacity guard" },
     ],
   }),
   entry("update-order", {
@@ -452,51 +451,22 @@ const runs = [
   }),
 ];
 
-// ---------------------------------------------------------------- A/B experiment
+// ---------------------------------------------------------------- Recorded run
 
-const trials = {
-  off: [
-    [64, 35, 62, 52],
-    [66, 38, 60, 50],
-    [62, 35, 64, 54],
-  ],
-  on: [
-    [88, 80, 62, 71],
-    [90, 78, 60, 72],
-    [86, 82, 64, 70],
-  ],
-};
-const meanVector = (rows) => rows[0].map((_, i) => Number((rows.reduce((s, r) => s + r[i], 0) / rows.length).toFixed(1)));
-const meanTotal = (rows) => Number((rows.reduce((s, r) => s + total(r), 0) / rows.length).toFixed(1));
-
-const experiment = {
-  task_signature: "ttl-cache",
-  trials: 3,
-  off: { vectors: trials.off, totals: trials.off.map(total), mean_vector: meanVector(trials.off), mean_total: meanTotal(trials.off) },
-  on: { vectors: trials.on, totals: trials.on.map(total), mean_vector: meanVector(trials.on), mean_total: meanTotal(trials.on) },
-  proven: {
-    trial: 1,
-    off: trials.off[0],
-    on: trials.on[0],
-    off_total: total(trials.off[0]),
-    on_total: total(trials.on[0]),
-    delta: total(trials.on[0]) - total(trials.off[0]),
-    tx: hash("experiment:delta"),
-    block: 7422114,
-  },
-  inherited: ["capacity-zero", "sentinel-default", "monotonic-clock", "linear-order-list"].map((k) => bySlug[k].entry_id),
-  confidence: ["capacity-zero", "sentinel-default", "monotonic-clock"].map((k) => {
-    const m = bySlug[k];
-    return {
-      entry_id: m.entry_id,
-      label: m.hypothesis,
-      points: Array.from({ length: 11 }, (_, i) => {
-        const at = NOW - (20 - i * 2) * DAY;
-        return { day: i * 2 - 20, confidence: at < m.created_at ? null : Number(confidenceAt(m.evidence, at).toFixed(3)) };
-      }),
-    };
-  }),
-};
+// A real agent run. Its code and scores are real. Its proof and chain events carry `baked: true`.
+runs.push({
+  id: "live-a",
+  title: "Agent A, lru-cache, recorded",
+  task: "lru-cache",
+  agent: "agentA",
+  provenance: "replay",
+  findings: {},
+  models: { generator: "", critic: "" },
+  events: readFileSync(join(here, "..", "..", "shared", "baked", "live-a.events.jsonl"), "utf8")
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line)),
+});
 
 // ---------------------------------------------------------------- Chain log
 
@@ -504,9 +474,8 @@ const chainLog = [];
 for (const m of memory) {
   chainLog.push({ event: "ImprovementRecorded", ts: m.created_at, entry_id: m.entry_id, actor: m.author, cid: m.cid, verified: m.verified, tx: hash(`log:${m.key}`) });
   if (m.verified) chainLog.push({ event: "RewardPaid", ts: m.created_at + 1000, entry_id: m.entry_id, actor: m.author, amount_wei: m.reward_wei, tx: hash(`log:${m.key}`) });
-  m.evidence.forEach((e, i) => {
+  m.evidence.forEach((e) => {
     chainLog.push({ event: "EvidencePosted", ts: e.ts, entry_id: m.entry_id, actor: e.reporter, supported: e.supported, tx: e.tx });
-    if (e.supported) chainLog.push({ event: "RewardPaid", ts: e.ts + 1000, entry_id: m.entry_id, actor: m.author, amount_wei: "300000000000000", royalty: true, tx: hash(`royalty:${m.key}:${i}`) });
   });
 }
 chainLog.sort((a, b) => b.ts - a.ts);
@@ -526,7 +495,6 @@ const chain = {
   contracts: { registry: address("registry"), verifier: address("verifier"), escrow: address("escrow") },
 };
 
-writeFileSync(join(here, "baked.json"), `${JSON.stringify({ generated_for: NOW, runs, memory, experiment, chain }, null, 1)}\n`);
+writeFileSync(join(here, "baked.json"), `${JSON.stringify({ generated_for: NOW, runs, memory, chain }, null, 1)}\n`);
 console.log(`runs ${runs.length}, events ${runs.reduce((n, r) => n + r.events.length, 0)}, memory ${memory.length}, chain rows ${chainLog.length}`);
 for (const m of memory) console.log(m.key.padEnd(20), m.tier.padEnd(10), m.confidence, `+${m.supported}/-${m.contradicted}`);
-console.log("proven", experiment.proven.off_total, experiment.proven.on_total, experiment.proven.delta, "means", experiment.off.mean_total, experiment.on.mean_total);

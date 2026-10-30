@@ -4,6 +4,7 @@ import { useState } from "react";
 import { entryById } from "@/lib/baked";
 import type { InheritedEntry } from "@/lib/events";
 import type { RunState } from "@/lib/runState";
+import { rippleChange } from "./Ripple";
 import { TierBadge } from "./ui";
 
 // docs/02 has no kind on memory.retrieved, so fall back to the registry entry for older recordings.
@@ -14,7 +15,7 @@ function Item({ entry }: { entry: InheritedEntry }) {
   const [open, setOpen] = useState(false);
   const hypothesis = entryById(entry.entry_id)?.hypothesis;
   return (
-    <button type="button" className="mem-item" aria-expanded={open} onClick={() => setOpen(!open)} title={hypothesis ?? entry.summary}>
+    <button type="button" className="mem-item" aria-expanded={open} onClick={() => rippleChange(() => setOpen(!open))} title={hypothesis ?? entry.summary}>
       <span className="mem-item-top">
         <TierBadge tier={entry.tier} />
         <span className="notice">{entry.confidence.toFixed(2)}</span>
@@ -34,17 +35,6 @@ function Item({ entry }: { entry: InheritedEntry }) {
 export function MemoryPanel({ run }: { run: RunState }) {
   const lessons = run.memory.filter((entry) => !isAvoid(entry));
   const avoid = run.memory.filter(isAvoid);
-
-  if (!run.memoryEnabled) {
-    return (
-      <aside className="side frost memory-rail" aria-label="Memory">
-        <section className="side-section">
-          <h2 className="label">Memory</h2>
-          <p className="notice">Memory is off for this run. The agent starts with no inherited entries.</p>
-        </section>
-      </aside>
-    );
-  }
 
   return (
     <aside className="side frost memory-rail" aria-label="Memory">

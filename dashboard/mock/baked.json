@@ -1821,6 +1821,512 @@
      }
     }
    ]
+  },
+  {
+   "id": "live-a",
+   "title": "Agent A, lru-cache, recorded",
+   "task": "lru-cache",
+   "agent": "agentA",
+   "provenance": "replay",
+   "findings": {},
+   "models": {
+    "generator": "",
+    "critic": ""
+   },
+   "events": [
+    {
+     "ts": 1793383434201,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "run.started",
+     "data": {
+      "task_signature": "lru-cache",
+      "memory_enabled": false
+     }
+    },
+    {
+     "ts": 1793383434201,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "n1",
+      "parent_id": null,
+      "role": "generate",
+      "version": "V1",
+      "label": "Generate V1"
+     }
+    },
+    {
+     "ts": 1793383434202,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n1",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793383455199,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n1",
+      "status": "done"
+     }
+    },
+    {
+     "ts": 1793383455201,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "n2",
+      "parent_id": "n1",
+      "role": "score",
+      "version": "V1",
+      "label": "Score V1"
+     }
+    },
+    {
+     "ts": 1793383455202,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n2",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793383455694,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n2",
+      "status": "done",
+      "scores": [
+       100,
+       75,
+       100,
+       0
+      ]
+     }
+    },
+    {
+     "ts": 1793383455695,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "n3",
+      "parent_id": "n2",
+      "role": "critique",
+      "version": "V1",
+      "label": "Critique V1"
+     }
+    },
+    {
+     "ts": 1793383455699,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n3",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793383569696,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n3",
+      "status": "done"
+     }
+    },
+    {
+     "ts": 1793383569697,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n2",
+      "status": "done",
+      "scores": [
+       100,
+       75,
+       100,
+       100
+      ],
+      "total": 9250
+     }
+    },
+    {
+     "ts": 1793383569698,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "n4",
+      "parent_id": "n3",
+      "role": "revise",
+      "version": "V2",
+      "label": "Revise to V2"
+     }
+    },
+    {
+     "ts": 1793383569699,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n4",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793383577121,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n4",
+      "status": "done"
+     }
+    },
+    {
+     "ts": 1793383577122,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "n5",
+      "parent_id": "n4",
+      "role": "score",
+      "version": "V2",
+      "label": "Score V2"
+     }
+    },
+    {
+     "ts": 1793383577123,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n5",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793383577541,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n5",
+      "status": "done",
+      "scores": [
+       100,
+       100,
+       100,
+       0
+      ]
+     }
+    },
+    {
+     "ts": 1793383577542,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "n6",
+      "parent_id": "n5",
+      "role": "critique",
+      "version": "V2",
+      "label": "Critique V2"
+     }
+    },
+    {
+     "ts": 1793383577544,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n6",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793383633523,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n6",
+      "status": "done"
+     }
+    },
+    {
+     "ts": 1793383633525,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n5",
+      "status": "done",
+      "scores": [
+       100,
+       100,
+       100,
+       100
+      ],
+      "total": 10000
+     }
+    },
+    {
+     "ts": 1793383638587,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "diff.ready",
+     "data": {
+      "from": "V1",
+      "to": "V2",
+      "unified_diff": "--- V1\n+++ V2\n@@ -2,11 +2,15 @@\n \n class LRUCache:\n     def __init__(self, capacity, on_evict=None):\n+        if capacity < 0:\n+            raise ValueError(\"Capacity must be non-negative\")\n         self.capacity = capacity\n         self.on_evict = on_evict\n         self.cache = OrderedDict()\n \n     def put(self, key, value):\n+        if self.capacity == 0:\n+            return\n         if key in self.cache:\n             del self.cache[key]\n         elif len(self.cache) >= self.capacity:\n",
+      "changelog": [
+       "Added validation in `__init__` to raise `ValueError` if `capacity` is negative.",
+       "Modified `put()` to skip storage and eviction if `capacity` is zero.",
+       "Modified `put()` to remove existing keys without calling the eviction callback when `capacity` is zero."
+      ]
+     }
+    },
+    {
+     "ts": 1793383685973,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "n7",
+      "parent_id": "n6",
+      "role": "prove",
+      "version": "V2",
+      "label": "Prove improvement"
+     }
+    },
+    {
+     "ts": 1793383685974,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n7",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793383685975,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "proof.started",
+     "data": {
+      "from": "V1",
+      "to": "V2"
+     }
+    },
+    {
+     "ts": 1793383685976,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "proof.done",
+     "data": {
+      "from": "V1",
+      "to": "V2",
+      "proof_hash": null,
+      "proving_ms": 0,
+      "verified_locally": false,
+      "baked": true
+     }
+    },
+    {
+     "ts": 1793383685978,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n7",
+      "status": "done"
+     }
+    },
+    {
+     "ts": 1793383685983,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "n8",
+      "parent_id": "n7",
+      "role": "pin",
+      "version": "V2",
+      "label": "Pin memory entry"
+     }
+    },
+    {
+     "ts": 1793383685984,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n8",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793383685985,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "ipfs.pinned",
+     "data": {
+      "entry_id": "0x753b642ff99b130e2c0fd2d2fe90209bd62685dea7ec576df37b5cfa92b13d00",
+      "cid": "baked-3f26e8fc3ac981248796da44b69a06e1",
+      "gateway_url": null,
+      "baked": true
+     }
+    },
+    {
+     "ts": 1793383685986,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n8",
+      "status": "done"
+     }
+    },
+    {
+     "ts": 1793383685987,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "n9",
+      "parent_id": "n8",
+      "role": "submit",
+      "version": "V2",
+      "label": "Submit on-chain"
+     }
+    },
+    {
+     "ts": 1793383685988,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n9",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793383685989,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "chain.tx",
+     "data": {
+      "entry_id": "0x753b642ff99b130e2c0fd2d2fe90209bd62685dea7ec576df37b5cfa92b13d00",
+      "tx": "baked-tx-e879898f4893eade5c7b62e4",
+      "etherscan_url": null,
+      "baked": true,
+      "status": "pending"
+     }
+    },
+    {
+     "ts": 1793383685990,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "chain.tx",
+     "data": {
+      "entry_id": "0x753b642ff99b130e2c0fd2d2fe90209bd62685dea7ec576df37b5cfa92b13d00",
+      "tx": "baked-tx-e879898f4893eade5c7b62e4",
+      "etherscan_url": null,
+      "baked": true,
+      "status": "confirmed",
+      "block": 0
+     }
+    },
+    {
+     "ts": 1793383685991,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n9",
+      "status": "done"
+     }
+    },
+    {
+     "ts": 1793383685991,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "chain.verified",
+     "data": {
+      "entry_id": "0x753b642ff99b130e2c0fd2d2fe90209bd62685dea7ec576df37b5cfa92b13d00",
+      "verifier_ok": true,
+      "reward_wei": 1000000000000000,
+      "tier": "Candidate",
+      "baked": true
+     }
+    },
+    {
+     "ts": 1793383685992,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.created",
+     "data": {
+      "node_id": "n10",
+      "parent_id": "n6",
+      "role": "revise",
+      "version": "V3",
+      "label": "Revise to V3"
+     }
+    },
+    {
+     "ts": 1793383685993,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n10",
+      "status": "running"
+     }
+    },
+    {
+     "ts": 1793383693758,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "node.updated",
+     "data": {
+      "node_id": "n10",
+      "status": "done"
+     }
+    },
+    {
+     "ts": 1793383693759,
+     "run_id": "live-a",
+     "agent_id": "agentA",
+     "type": "run.finished",
+     "data": {
+      "final_version": "V2",
+      "scores_by_version": {
+       "V1": 9250,
+       "V2": 10000
+      },
+      "total_gain": 750
+     }
+    }
+   ]
   }
  ],
  "memory": [
@@ -1879,7 +2385,7 @@
      "supported": true,
      "reporter_entry_id": "0xe2085f1327babddcbaeceb3b7658abc3d9a8424168a3d57127fc79977ad350f2",
      "tx": "0x93b68781006c48c82563a0b50ef60b3988304136d8a5c845315ee79cfc8f7c17",
-     "note": "ttl-cache gained 2595 with this entry inherited"
+     "note": "ttl-cache V2 kept the zero-capacity guard"
     }
    ],
    "promotions": [
@@ -1900,7 +2406,6 @@
      "tier": "canonical"
     }
    ],
-   "royalty_wei": "900000000000000",
    "reward_wei": "1000000000000000"
   },
   {
@@ -1967,7 +2472,6 @@
      "tier": "trusted"
     }
    ],
-   "royalty_wei": "600000000000000",
    "reward_wei": "1000000000000000"
   },
   {
@@ -2022,7 +2526,6 @@
      "tier": "validated"
     }
    ],
-   "royalty_wei": "300000000000000",
    "reward_wei": "1000000000000000"
   },
   {
@@ -2081,7 +2584,6 @@
      "tier": "candidate"
     }
    ],
-   "royalty_wei": "0",
    "reward_wei": "1000000000000000"
   },
   {
@@ -2136,7 +2638,6 @@
      "tier": "validated"
     }
    ],
-   "royalty_wei": "300000000000000",
    "reward_wei": "1000000000000000"
   },
   {
@@ -2178,7 +2679,6 @@
      "tier": "candidate"
     }
    ],
-   "royalty_wei": "0",
    "reward_wei": "1000000000000000"
   },
   {
@@ -2233,7 +2733,6 @@
      "tier": "validated"
     }
    ],
-   "royalty_wei": "300000000000000",
    "reward_wei": "1000000000000000"
   },
   {
@@ -2275,7 +2774,6 @@
      "tier": "candidate"
     }
    ],
-   "royalty_wei": "0",
    "reward_wei": "0"
   },
   {
@@ -2317,260 +2815,9 @@
      "tier": "candidate"
     }
    ],
-   "royalty_wei": "0",
    "reward_wei": "0"
   }
  ],
- "experiment": {
-  "task_signature": "ttl-cache",
-  "trials": 3,
-  "off": {
-   "vectors": [
-    [
-     64,
-     35,
-     62,
-     52
-    ],
-    [
-     66,
-     38,
-     60,
-     50
-    ],
-    [
-     62,
-     35,
-     64,
-     54
-    ]
-   ],
-   "totals": [
-    5320,
-    5430,
-    5300
-   ],
-   "mean_vector": [
-    64,
-    36,
-    62,
-    52
-   ],
-   "mean_total": 5350
-  },
-  "on": {
-   "vectors": [
-    [
-     88,
-     80,
-     62,
-     71
-    ],
-    [
-     90,
-     78,
-     60,
-     72
-    ],
-    [
-     86,
-     82,
-     64,
-     70
-    ]
-   ],
-   "totals": [
-    7915,
-    7920,
-    7910
-   ],
-   "mean_vector": [
-    88,
-    80,
-    62,
-    71
-   ],
-   "mean_total": 7915
-  },
-  "proven": {
-   "trial": 1,
-   "off": [
-    64,
-    35,
-    62,
-    52
-   ],
-   "on": [
-    88,
-    80,
-    62,
-    71
-   ],
-   "off_total": 5320,
-   "on_total": 7915,
-   "delta": 2595,
-   "tx": "0x425fb82acc55473ba7c4d6b907e4585f9caf26ca92d7ef976ff1d0fd38da847b",
-   "block": 7422114
-  },
-  "inherited": [
-   "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
-   "0x18d9e9e96dee9137bcace7e1fb81d99e364acb46d3dffa8bf7d776380153c0e8",
-   "0xafd76f080910b92e0e4889170657142a76316569f04673e0980525cc744d516b",
-   "0xe02f8588e7894e1fb42d672e3c21fb1b4b4fcf0cec1757bedc8a1b9892a6338b"
-  ],
-  "confidence": [
-   {
-    "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
-    "label": "Handling capacity=0 before insertion removes the crash class",
-    "points": [
-     {
-      "day": -20,
-      "confidence": 0.5
-     },
-     {
-      "day": -18,
-      "confidence": 0.5
-     },
-     {
-      "day": -16,
-      "confidence": 1
-     },
-     {
-      "day": -14,
-      "confidence": 1
-     },
-     {
-      "day": -12,
-      "confidence": 1
-     },
-     {
-      "day": -10,
-      "confidence": 1
-     },
-     {
-      "day": -8,
-      "confidence": 1
-     },
-     {
-      "day": -6,
-      "confidence": 1
-     },
-     {
-      "day": -4,
-      "confidence": 1
-     },
-     {
-      "day": -2,
-      "confidence": 1
-     },
-     {
-      "day": 0,
-      "confidence": 1
-     }
-    ]
-   },
-   {
-    "entry_id": "0x18d9e9e96dee9137bcace7e1fb81d99e364acb46d3dffa8bf7d776380153c0e8",
-    "label": "A caller default separates a stored None from a miss",
-    "points": [
-     {
-      "day": -20,
-      "confidence": null
-     },
-     {
-      "day": -18,
-      "confidence": null
-     },
-     {
-      "day": -16,
-      "confidence": null
-     },
-     {
-      "day": -14,
-      "confidence": null
-     },
-     {
-      "day": -12,
-      "confidence": 0.5
-     },
-     {
-      "day": -10,
-      "confidence": 0.5
-     },
-     {
-      "day": -8,
-      "confidence": 0.5
-     },
-     {
-      "day": -6,
-      "confidence": 1
-     },
-     {
-      "day": -4,
-      "confidence": 1
-     },
-     {
-      "day": -2,
-      "confidence": 1
-     },
-     {
-      "day": 0,
-      "confidence": 1
-     }
-    ]
-   },
-   {
-    "entry_id": "0xafd76f080910b92e0e4889170657142a76316569f04673e0980525cc744d516b",
-    "label": "A monotonic clock stops wall-clock jumps from opening the limit",
-    "points": [
-     {
-      "day": -20,
-      "confidence": null
-     },
-     {
-      "day": -18,
-      "confidence": null
-     },
-     {
-      "day": -16,
-      "confidence": null
-     },
-     {
-      "day": -14,
-      "confidence": 0.5
-     },
-     {
-      "day": -12,
-      "confidence": 0.5
-     },
-     {
-      "day": -10,
-      "confidence": 0.5
-     },
-     {
-      "day": -8,
-      "confidence": 0.5
-     },
-     {
-      "day": -6,
-      "confidence": 1
-     },
-     {
-      "day": -4,
-      "confidence": 1
-     },
-     {
-      "day": -2,
-      "confidence": 1
-     },
-     {
-      "day": 0,
-      "confidence": 1
-     }
-    ]
-   }
-  ]
- },
  "chain": {
   "log": [
    {
@@ -2583,15 +2830,6 @@
     "tx": "0xaeb85985be7364a3ecf3dca37464ea588ea0ac0f3225c2d833e8beb81a7d6c1b"
    },
    {
-    "event": "RewardPaid",
-    "ts": 1793090801000,
-    "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
-    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
-    "amount_wei": "300000000000000",
-    "royalty": true,
-    "tx": "0x79da386d6d61057eab5025f4175d882b59ac2ee0e658c6ac2258ea1a7e49dc1a"
-   },
-   {
     "event": "EvidencePosted",
     "ts": 1793090800000,
     "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
@@ -2600,39 +2838,12 @@
     "tx": "0x93b68781006c48c82563a0b50ef60b3988304136d8a5c845315ee79cfc8f7c17"
    },
    {
-    "event": "RewardPaid",
-    "ts": 1793004401000,
-    "entry_id": "0x5cfe26072f63e8d9c98f6cc3eb4e2a89b8a8a091a62c90422269a57333b87827",
-    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
-    "amount_wei": "300000000000000",
-    "royalty": true,
-    "tx": "0xba6d99b03a4dfa4ad579b11dd08f40939136c475c39b1b66bfa71fe4e419f269"
-   },
-   {
     "event": "EvidencePosted",
     "ts": 1793004400000,
     "entry_id": "0x5cfe26072f63e8d9c98f6cc3eb4e2a89b8a8a091a62c90422269a57333b87827",
     "actor": "0x099eb2ede3945f075515e33781226996a8429999",
     "supported": true,
     "tx": "0x1be287af73fb361efc5579a89de8fb8459b90d91c6c16cdcfd9db00a10de3214"
-   },
-   {
-    "event": "RewardPaid",
-    "ts": 1792831601000,
-    "entry_id": "0x18d9e9e96dee9137bcace7e1fb81d99e364acb46d3dffa8bf7d776380153c0e8",
-    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
-    "amount_wei": "300000000000000",
-    "royalty": true,
-    "tx": "0x29ea8bbdb6e5633cb77be772e853c05a2ed14c180b87cbc683cd5748d031dfb5"
-   },
-   {
-    "event": "RewardPaid",
-    "ts": 1792831601000,
-    "entry_id": "0x8bdc18d0974ca470301c65f580ebd665a75b1f7c530c239453e37ccf82d6bd34",
-    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
-    "amount_wei": "300000000000000",
-    "royalty": true,
-    "tx": "0xd5d5fef82152303490bea360448e4f086a1f996c7b6031e877e6e4e69140a4a3"
    },
    {
     "event": "EvidencePosted",
@@ -2649,15 +2860,6 @@
     "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
     "supported": true,
     "tx": "0x8698e0669051fe15bae8e1da4f68aacc08f115652454397dc3b239e194ba941f"
-   },
-   {
-    "event": "RewardPaid",
-    "ts": 1792745201000,
-    "entry_id": "0xafd76f080910b92e0e4889170657142a76316569f04673e0980525cc744d516b",
-    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
-    "amount_wei": "300000000000000",
-    "royalty": true,
-    "tx": "0x90960c07fd67d7dac73c6ad6c4ee5278e36278bebfceecd945207a768215a47e"
    },
    {
     "event": "EvidencePosted",
@@ -2696,15 +2898,6 @@
    {
     "event": "RewardPaid",
     "ts": 1792486001000,
-    "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
-    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
-    "amount_wei": "300000000000000",
-    "royalty": true,
-    "tx": "0x693c37d3198555fa1ae5ff3483fb29dffabc3b0307429a1a4cb76cf2d40a51d6"
-   },
-   {
-    "event": "RewardPaid",
-    "ts": 1792486001000,
     "entry_id": "0x8bdc18d0974ca470301c65f580ebd665a75b1f7c530c239453e37ccf82d6bd34",
     "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
     "amount_wei": "1000000000000000",
@@ -2726,15 +2919,6 @@
     "cid": "bafkreil4yqxmeqq4fvalwfh374tmdutd4pcw5ul4yqxmeqq4fvalwfh374",
     "verified": true,
     "tx": "0x15c4209c088d75fd7368205a8d2dfde2a8f8562c27b101e0960d4a662165641e"
-   },
-   {
-    "event": "RewardPaid",
-    "ts": 1792399601000,
-    "entry_id": "0x5cfe26072f63e8d9c98f6cc3eb4e2a89b8a8a091a62c90422269a57333b87827",
-    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
-    "amount_wei": "300000000000000",
-    "royalty": true,
-    "tx": "0x9a56525be4126110b29366b4e6c3b4fd9239b93cf5d2fcaaaf7b8cdb5abb48f8"
    },
    {
     "event": "EvidencePosted",
@@ -2812,15 +2996,6 @@
     "tx": "0xcc0ecb46264a29190ed51805bec1da03050976c8cba8bcd00b01994468fa8399"
    },
    {
-    "event": "RewardPaid",
-    "ts": 1791881201000,
-    "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
-    "actor": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
-    "amount_wei": "300000000000000",
-    "royalty": true,
-    "tx": "0xcc82b40af66c2ccb6530fd94d61335bb2bb6cd9be05d8a7d975f96796b34c296"
-   },
-   {
     "event": "EvidencePosted",
     "ts": 1791881200000,
     "entry_id": "0xd13f9210dce66a3062532632802314f69ce43a9f1e1b7c49dded351e115a46e8",
@@ -2868,7 +3043,7 @@
     {
      "label": "Agent A",
      "address": "0x454617fc1dfd62d4aec491fb38e64dc2a027c132",
-     "wei": "259400000000000000"
+     "wei": "257000000000000000"
     },
     {
      "label": "Agent B",
@@ -2878,9 +3053,9 @@
    ],
    "escrow": {
     "address": "0xfb218f6abbe3ed57a18af2b162ae7ad761772284",
-    "wei": "490600000000000000"
+    "wei": "493000000000000000"
    },
-   "total_paid_wei": "9400000000000000"
+   "total_paid_wei": "7000000000000000"
   },
   "contracts": {
    "registry": "0xc44d9d3891268bf150cf7f95002d973bbef4beac",

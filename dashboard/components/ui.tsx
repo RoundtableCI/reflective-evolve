@@ -1,5 +1,6 @@
 "use client";
 
+import { animate, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import type { Tier } from "@/lib/events";
 import { truncateHash } from "@/lib/format";
@@ -17,6 +18,12 @@ const GLYPHS = {
   restart: "M3.5 8a4.5 4.5 0 1 0 1.5-3.4M3.5 2.5v3h3",
   live: "M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
   sample: "M3 3h10v10H3z",
+  hourglass: "M4 2.5h8M4 13.5h8M5 2.5c0 3 6 3.5 6 5.5s-6 2.5-6 5.5M11 2.5c0 3-6 3.5-6 5.5s6 2.5 6 5.5",
+  document: "M3.5 1.5h6l3 3v10h-9zM5.75 9 7.25 10.5 10.25 7",
+  pin: "M8 10.5v4M5 1.5h6M6 1.5v4.25L4 8v2.5h8V8L10 5.75V1.5",
+  send: "M14.5 1.5 1.5 6.5l5 2 2 5.5zM14.5 1.5l-8 7",
+  shield: "M8 1.5 13 3.5v4c0 3.2-2 5.3-5 7-3-1.7-5-3.8-5-7v-4zM5.5 8 7.25 9.75 10.5 6.25",
+  eth: "M8 1.5 12.5 8 8 14.5 3.5 8zM3.5 8 8 10l4.5-2",
 };
 
 export type GlyphName = keyof typeof GLYPHS;
@@ -33,6 +40,31 @@ const CUTS = ["100", "70", "50", "35", "20", "10", "0"];
 const SEALED = 1;
 const CLEAN = CUTS.length - 1;
 const STEP_MS = 60;
+
+// Runs from `from` on arrival, then from the old value whenever the value changes.
+export function CountUp({ value, from = value, delay = 0 }: { value: number; from?: number; delay?: number }) {
+  const [shown, setShown] = useState(from);
+  const previous = useRef(from);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (reduced) {
+      setShown(value);
+      previous.current = value;
+      return;
+    }
+    const controls = animate(previous.current, value, {
+      duration: 0.6,
+      delay,
+      ease: "easeOut",
+      onUpdate: (latest) => setShown(Math.round(latest)),
+    });
+    previous.current = value;
+    return () => controls.stop();
+  }, [value, delay, reduced]);
+
+  return <>{shown}</>;
+}
 
 let fontsRequested = false;
 
@@ -129,6 +161,10 @@ const STATUS: Record<string, { text: string; glyph: GlyphName; tone?: string }> 
   verified: { text: "verified", glyph: "tick", tone: "verified" },
   regression: { text: "regression", glyph: "crack", tone: "regression" },
   unverified: { text: "unverified", glyph: "crack", tone: "regression" },
+  measured: { text: "measured, not proven", glyph: "sample" },
+  proven: { text: "verified", glyph: "tick" },
+  held: { text: "held up", glyph: "tick" },
+  notHeld: { text: "did not hold up", glyph: "crack", tone: "regression" },
 };
 
 export function StatusBadge({ status }: { status: keyof typeof STATUS }) {
@@ -157,13 +193,14 @@ export function TierBadge({ tier }: { tier: Tier }) {
   );
 }
 
-const SOURCES: Record<Source, { glyph: GlyphName; text: string }> = {
+const SOURCES: Record<Source | "recorded", { glyph: GlyphName; text: string }> = {
+  recorded: { glyph: "mirror", text: "Recorded result" },
   live: { glyph: "live", text: "Live" },
   replay: { glyph: "play", text: "Replay" },
   baked: { glyph: "sample", text: "Sample data" },
 };
 
-export function LiveBadge({ source, suffix }: { source: Source; suffix?: string }) {
+export function LiveBadge({ source, suffix }: { source: Source | "recorded"; suffix?: string }) {
   const { glyph, text } = SOURCES[source];
   return (
     <span className="source-badge" data-source={source}>
@@ -173,6 +210,8 @@ export function LiveBadge({ source, suffix }: { source: Source; suffix?: string 
     </span>
   );
 }
+
+export const OFFLINE_NOTE = "Recorded run. Its scores are real. Its proof and chain steps were simulated offline.";
 
 export function SampleNote() {
   return <p className="sample-note">Sample data. No transaction exists.</p>;

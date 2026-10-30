@@ -7,12 +7,15 @@ import { AXES, formatSeconds } from "@/lib/format";
 import { versionEntries, type RunNode, type RunState } from "@/lib/runState";
 import { useRuns } from "@/lib/store";
 import { findingsOf, useEntry } from "@/lib/useEntry";
+import { BarValue } from "./charts";
+import { useRippleIn } from "./Ripple";
 import { Glyph, HashChip, StatusBadge } from "./ui";
 
 export function NodeInspector({ run, node, onClose }: { run: RunState; node: RunNode; onClose: () => void }) {
+  const panel = useRippleIn<HTMLElement>(node.id);
   const close = useRef<HTMLButtonElement>(null);
-  const { sourceOf } = useRuns();
-  const sample = sourceOf(run.id) === "baked";
+  const { offChain } = useRuns();
+  const sample = offChain(run.id);
   const proof = run.proofs.find((p) => p.to === node.version);
   const regression = run.regressions.find((r) => r.to === node.version);
   const entries = versionEntries(run);
@@ -40,6 +43,7 @@ export function NodeInspector({ run, node, onClose }: { run: RunState; node: Run
 
   return (
     <aside
+      ref={panel}
       className="side frost inspector"
       aria-label={`Details for ${node.label}`}
       onKeyDown={(e) => {
@@ -75,7 +79,9 @@ export function NodeInspector({ run, node, onClose }: { run: RunState; node: Run
             ? AXES.map((axis, i) => (
                 <div className="contents" key={axis}>
                   <dt>{axis}</dt>
-                  <dd className="mono">{node.scores?.[i]}</dd>
+                  <dd>
+                    <BarValue value={node.scores?.[i] ?? 0} max={100} />
+                  </dd>
                 </div>
               ))
             : null}

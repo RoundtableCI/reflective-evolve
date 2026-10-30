@@ -9,7 +9,7 @@ npm install
 npm run dev          # http://localhost:3100
 ```
 
-Works with no backend. It ships with three sample runs that replay on a timer.
+Works with no backend. It ships with one recorded agent run and three sample runs, all of which replay on a timer.
 
 | Command | Does |
 |---|---|
@@ -27,7 +27,9 @@ The stream must send unnamed `data:` lines. `EventSource.onmessage` silently mis
 
 ## Replacing the sample data
 
-Everything in `mock/` is synthetic and renders as `baked`, with no links on its hashes. To use a recorded run, add it to `baked.json` with `"provenance": "replay"`. It then renders as `replay`, and real hashes link out.
+The Compare screen and the landing's last beat read the real result from `shared/baked/experiment.json` and `shared/baked/memory_seed.json`, so they are never sample data. They read "measured, not proven" until `proven.tx` is set.
+
+Everything else in `mock/` is synthetic and renders as `baked`, with no links on its hashes. To use a recorded run, add it to `baked.json` with `"provenance": "replay"`. It then renders as `replay`, and real hashes link out.
 
 ## Where things are
 
@@ -36,7 +38,7 @@ Everything in `mock/` is synthetic and renders as `baked`, with no links on its 
 | `lib/events.ts` | The event contract |
 | `lib/runState.ts` | Pure reducer from events to UI state |
 | `lib/store.tsx` | Replay, live SSE, run provider |
-| `lib/runLayout.ts` | Places the tree around the mirror line |
+| `lib/runLayout.ts` | Groups a run into version columns around the mirror line |
 | `lib/water.ts` | Landing water: wave simulation plus a small WebGL shader. Falls back to a static reflection without WebGL or under reduced motion |
 | `components/Story.tsx`, `app/styles/story.css` | The landing: one fixed stage where scroll plays each beat in place |
 | `lib/flood.ts`, `components/Flood.tsx` | The water transition out of the landing page. Provider sits in the root layout so it survives the route change |
@@ -45,4 +47,4 @@ Everything in `mock/` is synthetic and renders as `baked`, with no links on its 
 
 ## Third-party libraries
 
-Next.js, React, Tailwind CSS, `@xyflow/react`, `framer-motion`, `lenis`, `recharts`, `viem`. Fonts: Redaction, IBM Plex Sans, IBM Plex Mono via Fontsource.
+Next.js, React, Tailwind CSS, `framer-motion`, `lenis`, `viem`. Fonts: Redaction, IBM Plex Sans, IBM Plex Mono via Fontsource.

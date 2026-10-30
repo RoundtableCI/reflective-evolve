@@ -48,7 +48,6 @@ export interface MemoryEntry {
   created_at: number;
   evidence: Evidence[];
   promotions: { ts: number; tier: Tier }[];
-  royalty_wei: string;
   reward_wei: string;
 }
 
@@ -62,12 +61,10 @@ export interface ChainRow {
   verified?: boolean;
   supported?: boolean;
   amount_wei?: string;
-  royalty?: boolean;
 }
 
 export const bakedRuns = data.runs as unknown as BakedRun[];
 export const bakedMemory = data.memory as unknown as MemoryEntry[];
-export const bakedExperiment = data.experiment;
 export const bakedChain = data.chain as unknown as {
   log: ChainRow[];
   balances: {
@@ -77,6 +74,9 @@ export const bakedChain = data.chain as unknown as {
   };
   contracts: { registry: string; verifier: string; escrow: string };
 };
+
+// The one real agent run in the box. Replayed, and clearly labelled, with no bridge needed.
+export const REAL_RUN_ID = "live-a";
 
 export const bakedRun = (id: string) => bakedRuns.find((run) => run.id === id);
 export const entryById = (id: string) => bakedMemory.find((entry) => entry.entry_id === id);

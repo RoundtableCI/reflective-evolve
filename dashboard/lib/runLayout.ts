@@ -1,127 +1,60 @@
-import type { Edge, Node } from "@xyflow/react";
 import { isRegressed, isVerified, type RunNode, type RunState } from "./runState";
 
-const COLUMN = 262;
-const STEP = 131;
-const PROOF_STEP = 84;
-const PROOF_OFFSET = 60;
-
-// Lanes around the mirror line: the generator above it, the independent critic below it.
-const LANE = { proof: -112, generator: 0, mirror: 127, critic: 190, sunkCritic: 266 };
+// 100 on all four axes, weighted 40/30/15/15.
+export const MAX_TOTAL = 10000;
 
 export type NodeState = "plain" | "clear" | "crack";
 
-export interface RunNodeData extends Record<string, unknown> {
-  node: RunNode;
+export interface VersionColumn {
+  version: string;
   state: NodeState;
-  small: boolean;
-  // Set on the score of a failed version: the version that was kept instead.
+  code?: RunNode;
+  score?: RunNode;
+  critique?: RunNode;
+  settlement: RunNode[];
+  // Over the last version that held. A failed version has no gain.
+  gain?: number;
+  // Set on a failed version: the version that was kept instead.
   kept?: string;
-  selected: boolean;
-  onSelect: (id: string) => void;
+  final: boolean;
+  // The next column was revised from this column's critique.
+  feedsNext: boolean;
 }
 
-const versionIndex = (version: string) => Math.max(Number(version.replace(/\D/g, "")) - 1, 0);
-
-function positionOf(node: RunNode, run: RunState) {
-  const column = versionIndex(node.version) * COLUMN;
-  // A failed version sinks below the line and stays there.
-  const lane = isRegressed(run, node.version) ? LANE.critic : LANE.generator;
-  switch (node.role) {
-    case "retrieve":
-      return { x: -STEP, y: LANE.generator };
-    case "generate":
-    case "revise":
-      return { x: column, y: lane };
-    case "score":
-      return { x: column + STEP, y: lane };
-    case "critique":
-      // The score of a failed version already sits in the critic lane.
-      return { x: column + STEP, y: isRegressed(run, node.version) ? LANE.sunkCritic : LANE.critic };
-    case "prove":
-      return { x: column + PROOF_OFFSET, y: LANE.proof };
-    case "pin":
-      return { x: column + PROOF_OFFSET + PROOF_STEP, y: LANE.proof };
-    case "submit":
-      return { x: column + PROOF_OFFSET + PROOF_STEP * 2, y: LANE.proof };
-  }
-}
-
-const isProofRole = (node: RunNode) => node.role === "prove" || node.role === "pin" || node.role === "submit";
-
-// The agent hangs settlement off the critique, but a drawn edge from there would cross the score
-// sitting directly above it. Settlement acts on the score, so the line starts there.
-function drawnParent(node: RunNode, run: RunState) {
-  const parent = node.parentId ? run.nodes[node.parentId] : undefined;
-  return isProofRole(node) && parent?.role === "critique" ? parent.parentId : node.parentId;
-}
-
-function stateOf(node: RunNode, run: RunState): NodeState {
-  if (node.role === "critique" || node.role === "retrieve") return "plain";
-  if (isRegressed(run, node.version)) return "crack";
-  return isVerified(run, node.version) ? "clear" : "plain";
-}
-
-export const boundsFor = (run: RunState) => {
-  const left = run.memoryEnabled ? -STEP - 12 : -12;
-  return { x: left, y: LANE.proof - 14, width: 860 - left, height: LANE.sunkCritic + 64 + 14 - (LANE.proof - 14) };
+const stateOf = (run: RunState, version: string): NodeState => {
+  if (isRegressed(run, version)) return "crack";
+  return isVerified(run, version) ? "clear" : "plain";
 };
 
-export function buildGraph(run: RunState, selected: string | null, onSelect: (id: string) => void) {
-  const bounds = boundsFor(run);
-  const mirror: Node = {
-    id: "mirror",
-    type: "mirror",
-    position: { x: bounds.x, y: LANE.mirror },
-    data: {},
-    draggable: false,
-    selectable: false,
-    focusable: false,
-    zIndex: -1,
-  };
+// One column per version, in the order the run reached them. A run has a single row of attempts,
+// so a version's steps are read top to bottom and the versions left to right.
+export function columnsFor(run: RunState): VersionColumn[] {
+  const present = run.order.map((id) => run.nodes[id]).filter((node) => node.role !== "retrieve");
+  const versions = Array.from(new Set(present.map((node) => node.version)));
 
-  const present = run.order.map((id) => run.nodes[id]);
-  const positions = new Map(present.map((node) => [node.id, positionOf(node, run)]));
+  let held: number | undefined;
+  const columns = versions.map((version): VersionColumn => {
+    const steps = present.filter((node) => node.version === version);
+    const score = steps.find((node) => node.role === "score");
+    const state = stateOf(run, version);
+    const gain = held !== undefined && state !== "crack" && score?.total !== undefined ? score.total - held : undefined;
+    if (state !== "crack" && score?.total !== undefined) held = score.total;
+    return {
+      version,
+      state,
+      code: steps.find((node) => node.role === "generate" || node.role === "revise"),
+      score,
+      critique: steps.find((node) => node.role === "critique"),
+      settlement: steps.filter((node) => node.role === "prove" || node.role === "pin" || node.role === "submit"),
+      gain,
+      kept: run.regressions.find((r) => r.to === version)?.from,
+      final: run.finalVersion === version,
+      feedsNext: false,
+    };
+  });
 
-  const nodes: Node[] = present.map((node) => ({
-    id: node.id,
-    type: "run",
-    position: positions.get(node.id) as { x: number; y: number },
-    draggable: false,
-    selectable: false,
-    focusable: false,
-    data: {
-      node,
-      state: stateOf(node, run),
-      small: isProofRole(node),
-      kept: node.role === "score" ? run.regressions.find((r) => r.to === node.version)?.from : undefined,
-      selected: selected === node.id,
-      onSelect,
-    } satisfies RunNodeData,
+  return columns.map((column, i) => ({
+    ...column,
+    feedsNext: Boolean(column.critique) && columns[i + 1]?.code?.parentId === column.critique?.id,
   }));
-
-  const edges: Edge[] = present
-    .filter((node) => positions.has(drawnParent(node, run) as string))
-    .map((node) => {
-      const source = drawnParent(node, run) as string;
-      const from = positions.get(source) as { x: number; y: number };
-      const to = positions.get(node.id) as { x: number; y: number };
-      const rises = to.y < from.y - 40;
-      const falls = to.y > from.y + 40;
-      return {
-        id: `${source}-${node.id}`,
-        source,
-        target: node.id,
-        sourceHandle: rises ? "t" : falls ? "b" : "r",
-        targetHandle: rises ? "b" : falls ? "t" : "l",
-        type: "flow",
-        focusable: false,
-        data: {
-          active: node.status === "running",
-          tone: stateOf(node, run) === "crack" ? "regression" : isProofRole(node) && isVerified(run, node.version) ? "verified" : "plain",
-        },
-      };
-    });
-
-  return { nodes: [mirror, ...nodes], edges };
 }

@@ -1,35 +1,11 @@
 "use client";
 
-import { animate, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
 import { AXES, WEIGHTS } from "@/lib/format";
 import { isRegressed, isVerified, versionScores, type RunState, type VersionScore } from "@/lib/runState";
-import { Develop, Glyph } from "./ui";
+import { WhyScore } from "./charts";
+import { CountUp, Develop, Glyph } from "./ui";
 
 const VERSION_COLOR = ["var(--v1)", "var(--v2)", "var(--v3)"];
-
-function CountUp({ value }: { value: number }) {
-  const [shown, setShown] = useState(value);
-  const previous = useRef(value);
-  const reduced = useReducedMotion();
-
-  useEffect(() => {
-    if (reduced) {
-      setShown(value);
-      previous.current = value;
-      return;
-    }
-    const controls = animate(previous.current, value, {
-      duration: 0.6,
-      ease: "easeOut",
-      onUpdate: (latest) => setShown(Math.round(latest)),
-    });
-    previous.current = value;
-    return () => controls.stop();
-  }, [value, reduced]);
-
-  return <>{shown}</>;
-}
 
 export function ScoreRibbon({ run }: { run: RunState }) {
   const versions = versionScores(run);
@@ -61,9 +37,17 @@ export function ScoreRibbon({ run }: { run: RunState }) {
         </div>
       ))}
       <div className="ribbon-total" title="40 × correctness + 30 × robustness + 15 × efficiency + 15 × quality">
-        <Develop proven={verified} className="display total-num">
-          {latest ? <CountUp value={latest.total} /> : "0"}
-        </Develop>
+        {latest ? (
+          <WhyScore scores={latest.scores} align="right">
+            <Develop proven={verified} className="display total-num">
+              <CountUp value={latest.total} />
+            </Develop>
+          </WhyScore>
+        ) : (
+          <Develop proven={false} className="display total-num">
+            0
+          </Develop>
+        )}
         <div>
           {gain > 0 ? (
             <div className="gain" style={verified ? { color: "var(--verified)" } : undefined}>

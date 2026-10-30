@@ -1,152 +1,179 @@
 "use client";
 
-import {
-  BaseEdge,
-  getBezierPath,
-  Handle,
-  Position,
-  ReactFlow,
-  ReactFlowProvider,
-  useReactFlow,
-  type EdgeProps,
-  type Node,
-  type NodeProps,
-} from "@xyflow/react";
-import "@xyflow/react/dist/base.css";
-import { useReducedMotion } from "framer-motion";
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { boundsFor, buildGraph, type RunNodeData } from "@/lib/runLayout";
-import type { RunState } from "@/lib/runState";
-import { Glyph } from "./ui";
+import type { CSSProperties, ReactNode } from "react";
+import { columnsFor, MAX_TOTAL, type NodeState, type VersionColumn } from "@/lib/runLayout";
+import type { RunNode, RunState } from "@/lib/runState";
+import { Develop, Glyph } from "./ui";
 
 const SHORT_LABEL: Record<string, string> = { pin: "IPFS", submit: "Sepolia" };
 
-function Handles() {
+interface StepProps {
+  node: RunNode;
+  state: NodeState;
+  kept?: string;
+  className?: string;
+  selected: string | null;
+  onSelect: (id: string) => void;
+  children: ReactNode;
+}
+
+function Step({ node, state, kept, className = "", selected, onSelect, children }: StepProps) {
   return (
-    <>
-      <Handle id="l" type="target" position={Position.Left} isConnectable={false} />
-      <Handle id="t" type="target" position={Position.Top} isConnectable={false} />
-      <Handle id="b" type="target" position={Position.Bottom} isConnectable={false} />
-      <Handle id="r" type="source" position={Position.Right} isConnectable={false} />
-      <Handle id="t" type="source" position={Position.Top} isConnectable={false} />
-      <Handle id="b" type="source" position={Position.Bottom} isConnectable={false} />
-    </>
+    <button
+      type="button"
+      className={`rn ${className}`}
+      data-node-id={node.id}
+      data-role={node.role}
+      data-status={node.status}
+      data-state={state}
+      aria-pressed={selected === node.id}
+      aria-label={`${node.label}, ${node.status}${node.total !== undefined ? `, score ${node.total}` : ""}${kept ? `, regression, ${kept} was kept` : ""}`}
+      onClick={() => onSelect(node.id)}
+    >
+      {children}
+    </button>
   );
 }
 
-function RunNodeCard({ data }: NodeProps<Node<RunNodeData>>) {
-  const { node, state, small, kept, selected, onSelect } = data;
-  const version = node.role === "generate" || node.role === "revise" ? node.version : null;
-  const title = small ? SHORT_LABEL[node.role] ?? node.version : (version ?? node.label);
+function Mark({ node, state }: { node: RunNode; state: NodeState }) {
+  if (node.status === "done") return <Glyph name={state === "crack" ? "crack" : "tick"} size={11} />;
+  return node.status === "failed" ? <Glyph name="cross" size={11} /> : null;
+}
+
+function Pillar({ column, selected, onSelect }: { column: VersionColumn; selected: string | null; onSelect: (id: string) => void }) {
+  const { version, state, code, score, gain, kept, final } = column;
+  const shared = { state, selected, onSelect };
   return (
-    <>
-      <Handles />
-      <button
-        type="button"
-        className="rn nodrag"
-        data-node-id={node.id}
-        data-role={node.role}
-        data-status={node.status}
-        data-state={state}
-        data-size={small ? "small" : undefined}
-        aria-pressed={selected}
-        aria-label={`${node.label}, ${node.status}${node.total !== undefined ? `, score ${node.total}` : ""}${kept ? `, regression, ${kept} was kept` : ""}`}
-        onClick={() => onSelect(node.id)}
-      >
-        <span className="rn-role">
-          {node.role}
-          {node.status === "done" ? <Glyph name={state === "crack" ? "crack" : "tick"} size={11} /> : null}
-          {node.status === "failed" ? <Glyph name="cross" size={11} /> : null}
-        </span>
-        {node.total !== undefined ? (
-          <span className="rn-total">
-            {node.total}
-            {kept ? <span className="rn-kept">kept {kept}</span> : null}
+    <div
+      className="pillar"
+      data-state={state}
+      style={score?.total !== undefined && state !== "crack" ? { height: `${(score.total / MAX_TOTAL) * 100}%` } : undefined}
+    >
+      <div className="pillar-head">
+        <span>{version}</span>
+        {final ? (
+          <span className="pillar-kept">
+            <Glyph name="tick" size={11} /> Kept
           </span>
-        ) : (
-          <span className="rn-main">{title}</span>
-        )}
-      </button>
-    </>
-  );
-}
-
-function MirrorNode() {
-  return (
-    <div className="mirror-node">
-      <span className="above">WRITES THE CODE</span>
-      <span className="below">REVIEWS THE CODE</span>
-    </div>
-  );
-}
-
-function FlowEdge({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data }: EdgeProps) {
-  const reduced = useReducedMotion();
-  const [path] = getBezierPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition });
-  const tone = data?.tone as string;
-  return (
-    <>
-      <BaseEdge path={path} className="flow-edge" data-tone={tone} />
-      {data?.active && !reduced ? (
-        <circle r="3" fill="var(--mist-100)">
-          <animateMotion dur="1.1s" repeatCount="indefinite" path={path} />
-        </circle>
+        ) : null}
+        {kept ? <span className="rn-kept">kept {kept}</span> : null}
+      </div>
+      {score ? (
+        <Step {...shared} node={score} kept={kept} className="pillar-score">
+          {score.total !== undefined ? (
+            <>
+              <Develop proven={state === "clear"} className="display">
+                {score.total}
+              </Develop>
+              {gain ? <span className="gain">{gain > 0 ? `+${gain}` : gain}</span> : null}
+            </>
+          ) : (
+            <span className="rn-role">Scoring</span>
+          )}
+        </Step>
       ) : null}
-    </>
-  );
-}
-
-const nodeTypes = { run: RunNodeCard, mirror: MirrorNode };
-const edgeTypes = { flow: FlowEdge };
-
-function Canvas({ run, selected, onSelect }: { run: RunState; selected: string | null; onSelect: (id: string) => void }) {
-  const { fitBounds } = useReactFlow();
-  const frame = useRef<HTMLDivElement>(null);
-  const graph = useMemo(() => buildGraph(run, selected, onSelect), [run, selected, onSelect]);
-  const memoryEnabled = run.memoryEnabled;
-
-  // Fixed framing: the stage must not jump as nodes arrive during a run.
-  const fit = useCallback(() => {
-    fitBounds(boundsFor(run), { padding: 0.02 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fitBounds, memoryEnabled]);
-
-  useEffect(() => {
-    if (!frame.current) return;
-    const observer = new ResizeObserver(fit);
-    observer.observe(frame.current);
-    return () => observer.disconnect();
-  }, [fit]);
-
-  return (
-    <div ref={frame} style={{ width: "100%", height: "100%" }}>
-      <ReactFlow
-        nodes={graph.nodes}
-        edges={graph.edges}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
-        onInit={fit}
-        colorMode="dark"
-        nodesDraggable={false}
-        nodesConnectable={false}
-        elementsSelectable={false}
-        nodesFocusable={false}
-        edgesFocusable={false}
-        zoomOnScroll={false}
-        zoomOnDoubleClick={false}
-        panOnScroll={false}
-        minZoom={0.3}
-        maxZoom={1.25}
-        style={{ background: "transparent" }}
-      />
+      {code ? (
+        <Step {...shared} node={code} className="pillar-code">
+          <span className="rn-role">
+            {code.role}
+            <Mark node={code} state={state} />
+          </span>
+        </Step>
+      ) : null}
     </div>
   );
 }
 
-export function RunCanvas(props: { run: RunState; selected: string | null; onSelect: (id: string) => void }) {
+function Column({ column, nextState, nextRunning, position, selected, onSelect }: {
+  column: VersionColumn;
+  nextState?: NodeState;
+  nextRunning: boolean;
+  position: number;
+  selected: string | null;
+  onSelect: (id: string) => void;
+}) {
+  const { state, critique, settlement, code, score, feedsNext } = column;
+  const sunk = state === "crack";
+  const baseline = code?.role === "generate" && score?.total !== undefined;
+  const shared = { selected, onSelect };
+
   return (
-    <ReactFlowProvider>
-      <Canvas {...props} />
-    </ReactFlowProvider>
+    <div className="version" style={{ "--col": position } as CSSProperties} data-sunk={sunk}>
+      {critique || settlement.length ? <i className="spine" data-state={state} data-settled={settlement.length > 0} /> : null}
+      {feedsNext && !sunk ? (
+        <i className="feed" data-sunk={nextState === "crack"} data-active={nextRunning}>
+          <b className="feed-pulse" data-tone={nextState} />
+        </i>
+      ) : null}
+      <Pillar column={column} {...shared} />
+      {critique ? (
+        <Step {...shared} node={critique} state="plain" className="version-critique">
+          <span className="rn-role">
+            {critique.role}
+            <Mark node={critique} state="plain" />
+          </span>
+          <span className="rn-main">{critique.label}</span>
+        </Step>
+      ) : null}
+      {settlement.length ? (
+        <div className="version-settle">
+          {settlement.map((node) => (
+            <Step key={node.id} {...shared} node={node} state={state}>
+              <span className="rn-role">
+                {node.role}
+                <Mark node={node} state={state} />
+              </span>
+              <span className="rn-main">{SHORT_LABEL[node.role] ?? node.version}</span>
+            </Step>
+          ))}
+        </div>
+      ) : baseline ? (
+        <p className="notice version-settle">Baseline, nothing to prove.</p>
+      ) : null}
+    </div>
+  );
+}
+
+export function RunCanvas({ run, selected, onSelect }: { run: RunState; selected: string | null; onSelect: (id: string) => void }) {
+  const columns = columnsFor(run);
+  // Fixed framing: the stage must not jump as versions arrive during a run.
+  const slots = run.phase === "finished" ? Math.max(columns.length, 1) : Math.max(columns.length, 3);
+  const retrieve = run.nodes.retrieve;
+
+  return (
+    <div className="versions" style={{ "--slots": slots } as CSSProperties}>
+      <div className="versions-lane" data-lane="writes">
+        {retrieve ? (
+          <Step node={retrieve} state="plain" selected={selected} onSelect={onSelect} className="version-retrieve">
+            <span className="rn-role">
+              {retrieve.role}
+              <Mark node={retrieve} state="plain" />
+            </span>
+          </Step>
+        ) : null}
+        <span className="label">Writes the code</span>
+      </div>
+      <div className="versions-line" />
+      <span className="label versions-lane" data-lane="reviews">
+        Reviews the code
+      </span>
+      <span className="label versions-lane" data-lane="proves">
+        Proves the gain
+      </span>
+      {columns.map((column, i) => {
+        const next = columns[i + 1];
+        return (
+          <Column
+            key={column.version}
+            column={column}
+            nextState={next?.state}
+            nextRunning={next?.code?.status === "running"}
+            position={i + 2}
+            selected={selected}
+            onSelect={onSelect}
+          />
+        );
+      })}
+    </div>
   );
 }

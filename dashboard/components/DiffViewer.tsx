@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { versionScores, type Diff, type RunState } from "@/lib/runState";
 import { parseUnifiedDiff, toSplitRows, type DiffLine } from "@/lib/unifiedDiff";
+import { rippleChange, useRippleIn } from "./Ripple";
 
 const SIGN = { add: "+", del: "-", context: " " };
 
@@ -101,6 +103,8 @@ export function DiffViewer({ run }: { run: RunState }) {
   const [split, setSplit] = useState(true);
   const totals = new Map(versionScores(run).map((v) => [v.version, v.total]));
   const diff = run.diffs[Math.min(index, run.diffs.length - 1)];
+  const pane = useRippleIn<HTMLDivElement>(`${diff?.to}-${split}`);
+  const changes = useRippleIn<HTMLElement>(diff?.to);
 
   return (
     <>
@@ -117,7 +121,7 @@ export function DiffViewer({ run }: { run: RunState }) {
                 type="button"
                 className="scrub-stop"
                 aria-pressed={i === index}
-                onClick={() => setIndex(i)}
+                onClick={() => rippleChange(() => setIndex(i))}
               >
                 {d.from} to {d.to}
                 <span>
@@ -127,10 +131,10 @@ export function DiffViewer({ run }: { run: RunState }) {
             ))}
           </div>
           <div className="flex gap-1">
-            <button type="button" className="btn" aria-pressed={split} onClick={() => setSplit(true)}>
+            <button type="button" className="btn" aria-pressed={split} onClick={() => rippleChange(() => setSplit(true))}>
               Split
             </button>
-            <button type="button" className="btn" aria-pressed={!split} onClick={() => setSplit(false)}>
+            <button type="button" className="btn" aria-pressed={!split} onClick={() => rippleChange(() => setSplit(false))}>
               Unified
             </button>
           </div>
@@ -138,8 +142,8 @@ export function DiffViewer({ run }: { run: RunState }) {
       </header>
       {diff ? (
         <div className="diff-layout">
-          <div className="diff-pane">{split ? <SplitDiff diff={diff} /> : <UnifiedDiff diff={diff} />}</div>
-          <aside className="changelog">
+          <div ref={pane} className="diff-pane">{split ? <SplitDiff diff={diff} /> : <UnifiedDiff diff={diff} />}</div>
+          <aside ref={changes} className="changelog">
             <h2 className="label">What changed</h2>
             <ol>
               {diff.changelog.map((item, i) => (
@@ -152,7 +156,12 @@ export function DiffViewer({ run }: { run: RunState }) {
           </aside>
         </div>
       ) : (
-        <p className="notice p-6">The first diff appears when V2 has been scored.</p>
+        <div className="grid justify-items-start gap-2 p-6">
+          <p className="notice">The first diff appears when V2 has been scored.</p>
+          <Link href={`/run/${run.id}`} className="btn">
+            Back to the run
+          </Link>
+        </div>
       )}
     </>
   );

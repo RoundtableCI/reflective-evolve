@@ -128,7 +128,7 @@ Agent B's first attempt at `ttl-cache`, 5 trials each way, using one lesson from
 | Zero-TTL test failed | 5 of 5 | 5 of 5 |
 | Expiry-boundary test failed | 1 of 5 | 5 of 5 |
 
-Memory fixed the two failures it covered, and left zero-TTL unfixed. Expiry-boundary failures rose, so inherited memory can also add a new mistake. Part of the total gain comes from efficiency and quality scores, which the lesson doesn't address. This is a small sample. The median pair (8050 to 9490) is proven on Sepolia in [this transaction](https://sepolia.etherscan.io/tx/0x491fca31895519107923db7c8fd967ceef1bd85e4b6eb397b19ccab632f776bc). The proof shows the committed score increased. It does not prove that memory caused the increase; the trials above are the evidence for that.
+Memory fixed the two failures it covered, and left zero-TTL unfixed. Expiry-boundary failures rose, so inherited memory can also add a new mistake. Part of the total gain comes from efficiency and quality scores, which the lesson doesn't address. This is a small sample. The pair we prove is the trial with the median per-trial gain (+1440, 8050 to 9490), so it differs from the medians in the table, which are taken across each arm separately. It is proven on Sepolia in [this transaction](https://sepolia.etherscan.io/tx/0x491fca31895519107923db7c8fd967ceef1bd85e4b6eb397b19ccab632f776bc). The proof shows the committed score increased. It does not prove that memory caused the increase; the trials above are the evidence for that.
 
 The registry also holds earlier entries from separate rehearsal runs, including a smaller A/B pair. The table above is the result we report.
 

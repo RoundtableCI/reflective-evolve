@@ -23,6 +23,7 @@ interface Store {
   playback: Playback;
   live: LiveStatus;
   liveRuns: string[];
+  lastEventAt: number | null;
   bridgeConfigured: boolean;
   activeRunId: string;
   setActiveRunId: (id: string) => void;
@@ -33,6 +34,7 @@ interface Store {
   connectLive: () => void;
   disconnectLive: () => void;
   sourceOf: (id: string) => Source;
+  offChain: (id: string) => boolean;
 }
 
 type Action = { type: "event"; event: RunEvent } | { type: "reset"; id: string };
@@ -57,6 +59,7 @@ export function RunsProvider({ children }: { children: React.ReactNode }) {
   const [activeRunId, setActiveRunId] = useState(bakedRuns[0].id);
   const [live, setLive] = useState<LiveStatus>("off");
   const [liveRuns, setLiveRuns] = useState<string[]>([]);
+  const [lastEventAt, setLastEventAt] = useState<number | null>(null);
 
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const cursor = useRef({ runId: null as string | null, index: 0, speed: 4 });
@@ -137,6 +140,7 @@ export function RunsProvider({ children }: { children: React.ReactNode }) {
       }
       if (!event.run_id) return;
       setLive("on");
+      setLastEventAt(Date.now());
       setLiveRuns((ids) => (ids.includes(event.run_id) ? ids : [...ids, event.run_id]));
       dispatch({ type: "event", event });
     };
@@ -162,6 +166,9 @@ export function RunsProvider({ children }: { children: React.ReactNode }) {
     [liveRuns, runs],
   );
 
+  // True when a run has no real transaction behind it, whatever its badge says.
+  const offChain = useCallback((id: string) => sourceOf(id) === "baked" || Boolean(runs[id]?.baked), [sourceOf, runs]);
+
   const value = useMemo<Store>(
     () => ({
       runs,
@@ -169,6 +176,7 @@ export function RunsProvider({ children }: { children: React.ReactNode }) {
       playback,
       live,
       liveRuns,
+      lastEventAt,
       bridgeConfigured: Boolean(BRIDGE_URL),
       activeRunId,
       setActiveRunId,
@@ -179,8 +187,9 @@ export function RunsProvider({ children }: { children: React.ReactNode }) {
       connectLive,
       disconnectLive,
       sourceOf,
+      offChain,
     }),
-    [runs, liveRuns, playback, live, activeRunId, restart, pause, resume, setSpeed, connectLive, disconnectLive, sourceOf],
+    [runs, liveRuns, lastEventAt, playback, live, activeRunId, restart, pause, resume, setSpeed, connectLive, disconnectLive, sourceOf, offChain],
   );
 
   return <Context.Provider value={value}>{children}</Context.Provider>;

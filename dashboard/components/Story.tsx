@@ -16,6 +16,9 @@ export interface StoryFacts {
   offTotal: number;
   onTotal: number;
   delta: number;
+  proven: boolean;
+  trials: number;
+  task: string;
   finding: string;
 }
 
@@ -56,8 +59,8 @@ const beatsFor = (facts: StoryFacts): Beat[] => [
   },
   {
     title: ["The next agent", "starts ahead."],
-    note: `Agent B inherits that memory. Sample V1 scores: ${facts.offTotal} without it, ${facts.onTotal} with it.`,
-    datum: `+${facts.delta} sample`,
+    note: `Agent B inherits that memory. Median gain over ${facts.trials} trials of ${facts.task}: ${facts.offTotal} without it, ${facts.onTotal} with it.`,
+    datum: `+${facts.delta} ${facts.proven ? "proven" : "measured, not proven"}`,
   },
 ];
 
@@ -422,6 +425,7 @@ export function Story({ facts }: { facts: StoryFacts }) {
               ))}
             </span>
           </span>
+          <span>AutoEvolve Protocol</span>
           <span>CBIT Hacktoberfest 26</span>
           <span>Team Hocking</span>
         </div>

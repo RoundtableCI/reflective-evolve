@@ -2,15 +2,19 @@
 
 import { useEffect, useRef } from "react";
 import type { MemoryEntry } from "@/lib/baked";
-import { formatEth, formatTime, totalScore } from "@/lib/format";
+import { formatTime, promptBlock, totalScore } from "@/lib/format";
+import { BarValue, ScoreShift } from "./charts";
+import { useRippleIn } from "./Ripple";
 import { Glyph, HashChip, StatusBadge, TierBadge } from "./ui";
 
 export function EntryAudit({ entry, sample, onClose }: { entry: MemoryEntry; sample: boolean; onClose: () => void }) {
+  const panel = useRippleIn<HTMLElement>(entry.entry_id);
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => close.current?.focus(), [entry.entry_id]);
 
   return (
     <aside
+      ref={panel}
       className="side frost inspector"
       aria-label="Audit trail"
       onKeyDown={(e) => {
@@ -45,11 +49,11 @@ export function EntryAudit({ entry, sample, onClose }: { entry: MemoryEntry; sam
             {totalScore(entry.scores.old)} to {totalScore(entry.scores.new)}
           </dd>
           <dt>confidence</dt>
-          <dd className="mono">{entry.confidence.toFixed(2)}</dd>
+          <dd>
+            <BarValue value={entry.confidence} max={1} text={entry.confidence.toFixed(2)} />
+          </dd>
           <dt>failure</dt>
           <dd>{entry.failure_pattern}</dd>
-          <dt>royalty</dt>
-          <dd className="mono">{formatEth(entry.royalty_wei)}</dd>
           {sample ? (
             <>
               <dt>chain</dt>
@@ -57,6 +61,10 @@ export function EntryAudit({ entry, sample, onClose }: { entry: MemoryEntry; sam
             </>
           ) : null}
         </dl>
+      </section>
+      <section className="side-section">
+        <h2 className="label">Scores by axis</h2>
+        <ScoreShift from={entry.scores.old} to={entry.scores.new} />
       </section>
       <section className="side-section">
         <h2 className="label">Evidence</h2>
@@ -73,6 +81,12 @@ export function EntryAudit({ entry, sample, onClose }: { entry: MemoryEntry; sam
         ) : (
           <p className="notice">No reuse recorded yet.</p>
         )}
+      </section>
+      <section className="side-section">
+        <details className="raw">
+          <summary>What the next agent received</summary>
+          <pre>{promptBlock(entry.kind, entry.tier, `${entry.task_signature}: ${entry.fix_summary}`)}</pre>
+        </details>
       </section>
       <section className="side-section">
         <h2 className="label">Tier history</h2>
