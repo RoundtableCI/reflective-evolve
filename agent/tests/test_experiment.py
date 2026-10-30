@@ -77,3 +77,19 @@ def test_cli_parses_every_command():
     assert cli.parse_args(["experiment"]).task == "ttl-cache"
     assert cli.parse_args(["run", "--task", "lru-cache", "--agent", "A", "--no-chain"]).no_chain
     assert cli.parse_args(["seed-memory", "--run-id", "x"]).run_id == "x"
+
+
+def test_attest_records_the_real_transaction_for_the_reported_pair():
+    class FakeSettlement:
+        last_tx = {"tx": "0xabc", "block": 7}
+
+        def settle_improvement(self, entry, parent_id):
+            self.entry = entry
+            return "0xentry"
+
+    result = experiment.run(FakeLLM(), "ttl-cache", [LESSON], trials=1)
+    settlement = FakeSettlement()
+    attested = experiment.attest(result, settlement, "0x" + "ab" * 20)
+    assert attested["proven"]["tx"] == "0xabc" and attested["proven"]["block"] == 7
+    assert settlement.entry["scores"] == {"old": result["proven"]["off"], "new": result["proven"]["on"]}
+    assert "entry_id" not in settlement.entry

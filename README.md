@@ -31,7 +31,7 @@ Details and the trust model are in [docs/01-ARCHITECTURE.md](docs/01-ARCHITECTUR
 2. Every version is scored by an **objective harness** (tests, robustness, efficiency, rubric), so scores are integers a circuit can reason about.
 3. An **EZKL ZK proof** shows `Score(Vn+1) > Score(Vn)` under a pre-committed weighting, without revealing the system prompt.
 4. The diff, critique log and embedding go to **IPFS**. The CID and proof go to a **Sepolia** contract that checks the proof, checks that the CID is bound to the entry (`entryId = keccak256(cid, scoreHashOld, scoreHashNew, taskSignature, author)`), and pays a micro-reward.
-5. **Agent B**, independent, connects to Sepolia with its own wallet, queries the registry directly, inherits the fix history, and avoids Agent A's failure loops. We measure B's V1 score **with vs without** inherited memory, and the same circuit can prove that delta.
+5. **Agent B**, independent, connects to Sepolia with its own wallet, queries the registry directly, inherits the fix history, and avoids Agent A's failure loops. We measure B's V1 score **with vs without** inherited memory, and the median delta is proven on-chain.
 
 ## What makes this different from a generic entry
 
@@ -128,7 +128,9 @@ Agent B's first attempt at `ttl-cache`, 5 trials each way, using one lesson from
 | Zero-TTL test failed | 5 of 5 | 5 of 5 |
 | Expiry-boundary test failed | 1 of 5 | 5 of 5 |
 
-Memory fixed the two failures it covered, and left zero-TTL unfixed. Expiry-boundary failures rose, so inherited memory can also add a new mistake. Part of the total gain comes from efficiency and quality scores, which the lesson doesn't address. This is a small sample, and the delta has not been proven on-chain.
+Memory fixed the two failures it covered, and left zero-TTL unfixed. Expiry-boundary failures rose, so inherited memory can also add a new mistake. Part of the total gain comes from efficiency and quality scores, which the lesson doesn't address. This is a small sample. The median pair (8050 to 9490) is proven on Sepolia in [this transaction](https://sepolia.etherscan.io/tx/0x491fca31895519107923db7c8fd967ceef1bd85e4b6eb397b19ccab632f776bc). The proof shows the committed score increased. It does not prove that memory caused the increase; the trials above are the evidence for that.
+
+The registry also holds earlier entries from separate rehearsal runs, including a smaller A/B pair. The table above is the result we report.
 
 ## Known limits
 

@@ -111,8 +111,9 @@ def test_clean_bullets_strips_model_noise():
 def test_tie_keeps_version_and_records_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr(events, "RUNS_DIR", tmp_path)
     llm = OfflineClient("lru-cache")
-    v1, v2, _ = list(llm.outputs)
-    llm.outputs = iter([v1, v2, v2.replace("class LRUCache:", "# refactor\nclass LRUCache:")])
+    # v3 sits far from an efficiency bucket edge, so the versions tie even on a busy machine.
+    v1, _, v3 = list(llm.outputs)
+    llm.outputs = iter([v1, v3, v3.replace("class LRUCache:", "# refactor\nclass LRUCache:")])
     sink = EventSink("run", "agentA")
     tree = loop.Tree(sink)
     best = loop.run(llm, sink, BakedSettlement(sink, tree), tree, "lru-cache", "agentA", AUTHOR, False)

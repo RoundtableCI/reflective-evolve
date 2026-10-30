@@ -3,7 +3,8 @@ import statistics
 from collections import Counter
 from pathlib import Path
 
-from agent import harness, loop, memory
+from agent import embed, harness, loop, memory
+from agent import entry as entries
 
 BAKED = Path(__file__).parent.parent / "shared" / "baked"
 OUTPUT = BAKED / "experiment.json"
@@ -70,3 +71,34 @@ def run(llm, signature, inherited, trials):
         "inherited": [item["entry_id"] for item in inherited],
         "confidence": [],
     }
+
+
+def attest(result, settlement, author):
+    """Proves the reported median pair on-chain, so the headline points at a real transaction."""
+    pair = result["proven"]
+    signature = result["task_signature"]
+    note = (
+        f"Median of {result['trials']} paired trials: V1 scored {pair['off_total']} "
+        f"without memory, {pair['on_total']} with it"
+    )
+    entry = entries.build_entry(
+        agent_id="agentB",
+        author=author,
+        task_signature=signature,
+        kind="improvement",
+        from_version="V1-without-memory",
+        to_version="V1-with-memory",
+        hypothesis=note,
+        failure_pattern="Edge cases missed when starting without inherited memory",
+        changelog=[note],
+        diff="",
+        critique={"model": "none", "findings": []},
+        scores_old=pair["off"],
+        scores_new=pair["on"],
+        system_prompt=loop.SYSTEM_PROMPT,
+        models={"generator": "see experiment_code", "critic": "see experiment_code"},
+        test_suite_hash=harness.test_suite_hash(signature),
+        embedding=embed.embed(note),
+    )
+    entry_id = settlement.settle_improvement(entry, None)
+    return {**result, "proven": {**pair, "tx": settlement.last_tx["tx"], "block": settlement.last_tx["block"], "entry_id": entry_id}}

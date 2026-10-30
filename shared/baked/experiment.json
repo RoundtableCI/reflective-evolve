@@ -136,8 +136,9 @@
   "off_total": 8050,
   "on_total": 9490,
   "delta": 1440,
-  "tx": null,
-  "block": null
+  "tx": "0x491fca31895519107923db7c8fd967ceef1bd85e4b6eb397b19ccab632f776bc",
+  "block": 12029091,
+  "entry_id": "0xab581b733a56909f56cd2827da58ef476215be759ec7d0c4fc3ab8acc6892a2d"
  },
  "inherited": [
   "0x753b642ff99b130e2c0fd2d2fe90209bd62685dea7ec576df37b5cfa92b13d00"

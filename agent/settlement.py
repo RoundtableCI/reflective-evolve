@@ -146,6 +146,7 @@ class ChainSettlement:
         if reply.get("status") == "rejected":
             self.sink.emit("chain.tx", {**common, "status": "reverted", "reason": reply["reason"]})
             raise RuntimeError(f"Chain rejected {entry_id}: {reply['reason']}")
+        self.last_tx = reply
         self.sink.emit("chain.tx", {**common, "status": "confirmed", "block": reply["block"]})
 
     def settle_improvement(self, entry, parent_id):
