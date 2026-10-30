@@ -1,4 +1,5 @@
 import hashlib
+import json
 
 from agent import entry as entries
 
@@ -33,6 +34,7 @@ class BakedSettlement:
             {**step, "proof_hash": None, "proving_ms": 0, "verified_locally": False, "baked": True},
         )
         self.tree.done(prove)
+        self._save(entry_id, cid, entry)
         self._record(entry_id, cid, prove, entry["to_version"])
         self.sink.emit(
             "chain.verified",
@@ -43,12 +45,19 @@ class BakedSettlement:
     def settle_regression(self, entry, parent_id, reason):
         cid = entries.baked_cid(entry)
         entry_id = entries.derive_negative_entry_id(cid, entry["task_signature"], entry["agent_address"])
+        self._save(entry_id, cid, entry)
         self._record(entry_id, cid, parent_id, entry["to_version"])
         self.sink.emit(
             "regression.recorded",
             {"from": entry["from_version"], "to": entry["to_version"], "reason": reason, "entry_id": entry_id},
         )
         return entry_id
+
+    def _save(self, entry_id, cid, entry):
+        folder = self.sink.path.parent / "entries"
+        folder.mkdir(exist_ok=True)
+        record = {"entry_id": entry_id, "cid": cid, "entry": entry}
+        (folder / f"{entry_id}.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
 
     def _record(self, entry_id, cid, parent_id, version):
         pin = self.tree.node(parent_id, "pin", version, "Pin memory entry")

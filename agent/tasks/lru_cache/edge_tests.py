@@ -69,3 +69,18 @@ def test_miss_does_not_create_entry(m):
     cache = m.LRUCache(2)
     cache.get("ghost")
     assert len(cache) == 0
+
+
+def test_capacity_zero_never_fires_on_evict(m):
+    seen = []
+    cache = m.LRUCache(0, on_evict=lambda k, v: seen.append(k))
+    cache.put("a", 1)
+    assert seen == []
+
+
+def test_update_does_not_fire_on_evict(m):
+    seen = []
+    cache = m.LRUCache(1, on_evict=lambda k, v: seen.append(k))
+    cache.put("a", 1)
+    cache.put("a", 2)
+    assert seen == []

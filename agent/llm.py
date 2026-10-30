@@ -10,7 +10,9 @@ log = logging.getLogger("agent.llm")
 
 FEATHERLESS_URL = "https://api.featherless.ai/v1/chat/completions"
 MAX_RETRIES = 2
-TIMEOUT_S = 120
+TIMEOUT_S = 300
+# R1 spends its budget on reasoning first; the 4096 default leaves its answer empty.
+MAX_TOKENS = {"generator": 2000, "critic": 12000, "changelog": 400}
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
@@ -32,6 +34,7 @@ class FeatherlessClient:
         body = {
             "model": model,
             "temperature": 0,
+            "max_tokens": MAX_TOKENS[role],
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
         }
         for attempt in range(MAX_RETRIES + 1):

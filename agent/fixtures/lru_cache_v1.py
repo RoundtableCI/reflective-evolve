@@ -1,6 +1,7 @@
 class LRUCache:
-    def __init__(self, capacity):
+    def __init__(self, capacity, on_evict=None):
         self.capacity = capacity
+        self.on_evict = on_evict
         self.data = {}
         self.order = []
 
@@ -9,7 +10,9 @@ class LRUCache:
         self.order.append(key)
         if len(self.data) > self.capacity:
             oldest = self.order.pop(0)
-            del self.data[oldest]
+            value = self.data.pop(oldest)
+            if self.on_evict:
+                self.on_evict(oldest, value)
 
     def get(self, key, default=None):
         value = self.data.get(key)

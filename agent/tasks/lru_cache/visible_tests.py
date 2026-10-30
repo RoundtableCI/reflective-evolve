@@ -26,6 +26,14 @@ def test_get_refreshes_recency(m):
     assert "b" not in cache and "a" in cache
 
 
+def test_on_evict_receives_evicted_item(m):
+    seen = []
+    cache = m.LRUCache(1, on_evict=lambda k, v: seen.append((k, v)))
+    cache.put("a", 1)
+    cache.put("b", 2)
+    assert seen == [("a", 1)]
+
+
 def test_len_tracks_items(m):
     cache = m.LRUCache(3)
     cache.put("a", 1)

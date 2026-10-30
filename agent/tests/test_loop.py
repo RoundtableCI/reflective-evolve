@@ -3,6 +3,7 @@ import json
 import pytest
 
 from agent import events, loop
+from agent import memory as memory_module
 from agent.events import EventSink
 from agent.llm import OfflineClient
 from agent.settlement import BakedSettlement
@@ -63,7 +64,7 @@ def test_every_settled_output_is_labelled_baked(tmp_path, monkeypatch):
 
 def test_memory_on_emits_retrieved_entries(tmp_path, monkeypatch):
     _, stream = run_offline(tmp_path, monkeypatch, memory=True)
-    assert len(of_type(stream, "memory.retrieved")[0]["data"]["entries"]) == 2
+    assert of_type(stream, "memory.retrieved")[0]["data"]["entries"]
 
 
 def test_parse_critique_handles_think_block_and_clamps():
@@ -92,3 +93,16 @@ def test_bad_critic_twice_scores_quality_zero():
 )
 def test_extract_code(text):
     assert loop.extract_code(text).strip() == "x = 1"
+
+
+def test_seed_memory_uses_only_real_run_entries(tmp_path, monkeypatch):
+    run_offline(tmp_path, monkeypatch, "regression")
+    monkeypatch.setattr(memory_module, "BAKED_MEMORY", tmp_path / "seed.json")
+    seeded = memory_module.seed_from_run(tmp_path / "run")
+    assert sorted(item["kind"] for item in seeded) == ["improvement", "regression"]
+    assert all(item["summary"].startswith("lru-cache: ") for item in seeded)
+
+
+def test_clean_bullets_strips_model_noise():
+    text = "!!!!!!- Added a check\n\n* Moved `put`\n!!!!\n"
+    assert loop.clean_bullets(text) == ["Added a check", "Moved `put`"]

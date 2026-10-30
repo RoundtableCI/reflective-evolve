@@ -6,7 +6,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from agent import loop
+from agent import loop, memory
 from agent.events import EventSink
 from agent.llm import FeatherlessClient, OfflineClient
 from agent.settlement import BakedSettlement
@@ -25,6 +25,8 @@ def parse_args(argv=None):
     run.add_argument("--offline", action="store_true")
     run.add_argument("--scenario", choices=["clean", "regression"], default="clean")
     run.add_argument("--run-id")
+    seed = commands.add_parser("seed-memory")
+    seed.add_argument("--run-id", required=True)
     return parser.parse_args(argv)
 
 
@@ -32,6 +34,10 @@ def main(argv=None):
     load_dotenv()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     args = parse_args(argv)
+    if args.command == "seed-memory":
+        seeded = memory.seed_from_run(Path("runs") / args.run_id)
+        print(f"seeded {len(seeded)} entries from {args.run_id}")
+        return
     agent_id = f"agent{args.agent}"
     run_id = args.run_id or f"{args.task}-{agent_id}-{int(time.time())}"
 
