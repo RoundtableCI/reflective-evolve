@@ -24,7 +24,8 @@ for n in 1..2:
     V_n+1 = revise(spec, V_n, crit)         # Qwen coder
     s_n+1 = harness(V_n+1)
     if total(s_n+1) > total(s_n): entry(kind=improvement), request proof
-    else:                         entry(kind=regression), keep V_n, store as negative memory
+    elif total(s_n+1) < total(s_n): entry(kind=regression), keep V_n, store as negative memory
+    else:                         keep V_n, record nothing (a tie is not a failure)
 ```
 
 - Generator and critic are different models. Never let the generator grade itself.

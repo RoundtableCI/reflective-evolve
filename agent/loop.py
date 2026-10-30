@@ -149,6 +149,10 @@ def run(llm, sink, settlement, tree, signature, agent_id, author, memory_enabled
         changelog = changelog_for(llm, diff, best.critique)
         sink.emit("diff.ready", {"from": best.name, "to": name, "unified_diff": diff, "changelog": changelog})
 
+        if candidate.total == best.total:
+            log.info("%s tied %s, keeping %s with no memory entry", name, best.name, best.name)
+            continue
+
         improved = candidate.total > best.total
         findings = best.critique["findings"]
         summary = findings[0]["issue"] if findings else "No critic findings"

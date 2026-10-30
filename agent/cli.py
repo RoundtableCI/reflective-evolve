@@ -43,7 +43,7 @@ def main(argv=None):
 
     offline = args.offline or os.environ.get("OFFLINE") == "1"
     llm = OfflineClient(args.task, args.scenario) if offline else FeatherlessClient()
-    sink = EventSink(run_id, agent_id, None if offline else os.environ.get("BRIDGE_URL"))
+    sink = EventSink(run_id, agent_id, os.environ.get("BRIDGE_URL"))
     tree = loop.Tree(sink)
     settlement = BakedSettlement(sink, tree)
 
