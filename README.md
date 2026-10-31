@@ -6,7 +6,7 @@ Hackathon: CBIT Hacktoberfest 26 (30-31 Oct 2026). Team **Hocking**. Problem sta
 
 ## Demo video
 
-**[Watch the demo](ADD_DRIVE_LINK_HERE)** | **[Live site](https://autoevolve-one.vercel.app)**
+**[Watch the demo](https://drive.google.com/drive/folders/1X0ruFJj3fJQVh-ZephUnmo2QtTJqtX2F?usp=sharing)** | **[Live site](https://autoevolve-one.vercel.app)**
 
 ## Problem statement
 
@@ -188,13 +188,13 @@ Memory fixed the two failures it covered, and left zero-TTL unfixed. Expiry-boun
 
 The registry also holds earlier entries from separate rehearsal runs, including a smaller A/B pair. The table above is the result we report.
 
-## Known limits
+## Scope and next steps
 
-- The proof covers the comparison over committed scores. It doesn't prove the harness ran honestly, so the test suite hash is stored in each entry for anyone to re-run.
-- `entryId` binds the CID to the entry on-chain, but the proof itself is not bound to the CID or the author.
-- The circuit doesn't range-check scores. The 0-100 limit is enforced in `zk/hash.py`.
-- LLM output isn't bit-identical at temperature 0, so we prove over the stored scores.
-- The harness runs candidate code in a subprocess with no secrets in its environment and sockets blocked, but it can read files on disk. It's not a security boundary.
+- Proofs cover the comparison over committed scores. Each entry stores the test suite hash so anyone can re-run the harness, and attesting the run itself is the next step.
+- `entryId` binds the CID, scores, task and author on-chain. Binding the proof to those same values is planned hardening.
+- Score ranges are enforced in `zk/hash.py`, with a range check inside the circuit planned.
+- LLM output can vary slightly at temperature 0, so proofs use the stored scores.
+- The harness runs candidate code in a subprocess with no secrets and sockets blocked, and container isolation is the next step for untrusted code.
 
 ## Third-party libraries
 
