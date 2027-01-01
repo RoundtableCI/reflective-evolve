@@ -275,7 +275,7 @@
 
 .beat-title[data-hook],
 .reflection[data-hook] {
-  font-size: clamp(64px, 15vw, 272px);
+  font-size: clamp(64px, 12.4vw, 240px);
   letter-spacing: -0.02em;
 }
 
