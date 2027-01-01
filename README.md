@@ -8,7 +8,7 @@ We built Reflections into [RoundtableCI](https://github.com/RoundtableCI) so che
 
 **Status:** experimental, testnet only, not audited. Read [SECURITY.md](SECURITY.md) before running it with a live model.
 
-**[Live site](https://autoevolve-one.vercel.app)** | [Contributing](CONTRIBUTING.md)
+**[Live site](https://reflective-evolve.vercel.app)** | [Contributing](CONTRIBUTING.md)
 
 ## Architecture
 
