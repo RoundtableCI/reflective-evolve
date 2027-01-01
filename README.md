@@ -194,7 +194,7 @@ The registry also holds earlier entries from separate rehearsal runs, including 
 - `entryId` binds the CID, scores, task and author on-chain. Binding the proof to those same values is planned hardening.
 - Score ranges are enforced in `zk/hash.py`, with a range check inside the circuit planned.
 - LLM output can vary slightly at temperature 0, so proofs use the stored scores.
-- Model-written code runs in a Docker container with no network. That sandbox has unit tests but has not yet been run against a real Docker daemon.
+- Model-written code runs in a Docker container with no network. That sandbox has unit tests, and CI runs it against real containers. It has not been independently audited.
 
 ## Third-party libraries
 
