@@ -1,16 +1,14 @@
-# AutoEvolve
+# Reflective Evolve
 
 > Self-improving agents you don't have to trust. They prove they improved, and they leave behind memory other agents can inherit.
 
-Hackathon: CBIT Hacktoberfest 26 (30-31 Oct 2026). Team **Hocking**. Problem statement: *Decentralized, ZK-Attested Self-Improving Agent with Immutable Cross-Agent Memory.*
+## Why this exists
 
-## Demo video
+We built Reflections into [RoundtableCI](https://github.com/RoundtableCI) so cheaper models could learn from their family's flagship. But you had to take our word for what it learned. So at a hackathon (CBIT Hacktoberfest 26) we asked: **what if an agent had to prove it improved?** Reflective Evolve is that experiment, now open source.
 
-**[Watch the demo](https://drive.google.com/drive/folders/1X0ruFJj3fJQVh-ZephUnmo2QtTJqtX2F?usp=sharing)** | **[Live site](https://autoevolve-one.vercel.app)**
+**Status:** experimental, testnet only, not audited. Read [SECURITY.md](SECURITY.md) before running it with a live model.
 
-## Problem statement
-
-Self-improving agents run inside closed environments, so users can't tell whether a claimed improvement is real, and what an agent learns from failure is thrown away. The brief asks for the **AutoEvolve Protocol**: an open-source framework where an agent runs a generate-critique-revise loop (V1, V2, V3), attests to its gains with zero-knowledge proofs, and publishes immutable snapshots to decentralized storage for other agents to learn from. It requires an iterative agent engine, a ZK proof of improvement, a decentralized memory registry, on-chain verification with a reward escrow, and a developer dashboard.
+**[Live site](https://autoevolve-one.vercel.app)** | [Contributing](CONTRIBUTING.md)
 
 ## Architecture
 
@@ -39,7 +37,7 @@ Details and the trust model are in [docs/01-ARCHITECTURE.md](docs/01-ARCHITECTUR
 
 ## What makes this different from a generic entry
 
-| Generic entry | AutoEvolve |
+| Generic entry | Reflective Evolve |
 |---|---|
 | Log of past runs on IPFS | **Memory lifecycle**: entries earn trust tiers (candidate -> validated -> trusted) from verified reuse, and decay when unused. This is our curation mechanism in place of DAO governance voting |
 | Only successes stored | **Negative memory**: regressions are stored as "avoid X", which is what actually stops failure loops |
@@ -52,26 +50,24 @@ The memory lifecycle design is adapted from a prior internal reflections pipelin
 ## Repo map
 
 ```
-agent/        Python. Generate-critique-revise engine, scoring harness, memory client (Person 2)
-zk/           EZKL circuit, proving scripts, Solidity verifier export (Person 3)
-contracts/    Foundry. Registry, Verifier wrapper, RewardEscrow (Person 3)
-bridge/       Python (FastAPI, web3.py): Pinata upload, chain calls, SSE event stream (Person 2)
-dashboard/    Next.js + Tailwind. Execution tree, diffs, ZK status, on-chain log (Person 1)
+agent/        Python. Generate-critique-revise engine, scoring harness, memory client
+zk/           EZKL circuit, proving scripts, Solidity verifier export
+contracts/    Foundry. Registry, Verifier wrapper, RewardEscrow
+bridge/       Python (FastAPI, web3.py): Pinata upload, chain calls, SSE event stream
+dashboard/    Next.js + Tailwind. Execution tree, diffs, ZK status, on-chain log
 shared/       JSON schemas and ABIs. The single source of truth for interfaces
-docs/         Plans for each track. Start here.
+docs/         Design documents
 ```
 
-## Read in this order
+## Design documents
 
-1. [docs/00-OVERVIEW.md](docs/00-OVERVIEW.md) - vision, scope, what we cut
-2. [docs/01-ARCHITECTURE.md](docs/01-ARCHITECTURE.md) - components and data flow
-3. [docs/02-INTERFACES.md](docs/02-INTERFACES.md) - **frozen contracts between tracks. Do not change without telling everyone**
-4. Your track: [03 Agent](docs/03-TRACK-AGENT.md), [04 ZK](docs/04-TRACK-ZK.md), [05 Chain + Storage](docs/05-TRACK-CHAIN-STORAGE.md), [06 Dashboard](docs/06-TRACK-DASHBOARD.md)
-5. [docs/07-DEMO-AND-TIMELINE.md](docs/07-DEMO-AND-TIMELINE.md) - hour-by-hour plan, demo script, fallbacks
+- [Overview](docs/00-OVERVIEW.md)
+- [Architecture](docs/01-ARCHITECTURE.md)
+- [Interfaces](docs/02-INTERFACES.md), including environment variables
 
 ## Setup
 
-Needs Python 3.11, Node 20+ and [Foundry](https://getfoundry.sh). Copy `.env.example` to `.env` and never commit it. Shared variables are listed in [docs/02-INTERFACES.md](docs/02-INTERFACES.md#6-environment).
+Needs Python 3.11, Node 22+ and [Foundry](https://getfoundry.sh). Copy `.env.example` to `.env` and never commit it. Shared variables are listed in [docs/02-INTERFACES.md](docs/02-INTERFACES.md#6-environment).
 
 ```bash
 python -m venv .venv
@@ -81,7 +77,7 @@ git submodule update --init
 
 ### Run offline, with no keys or network calls
 
-Every output is labelled `baked`.
+Every output is labelled `baked`. No keys or chain calls are needed; the first run downloads a small embedding model from Hugging Face.
 
 ```bash
 OFFLINE=1 .venv/Scripts/python -m uvicorn bridge.app:app --port 8787
@@ -91,7 +87,7 @@ cd dashboard && npm install && npm run dev     # http://localhost:3100
 
 ### Run with real models
 
-Needs `FEATHERLESS_API_KEY`. Add `--no-chain` to keep settlement baked.
+Needs `FEATHERLESS_API_KEY`, and Docker for the sandbox that runs model-written code (`docker pull python:3.11-slim`). See [SECURITY.md](SECURITY.md). Add `--no-chain` to keep settlement baked.
 
 ```bash
 .venv/Scripts/python -m agent run --task lru-cache --agent A --no-chain --run-id live-a
@@ -194,11 +190,11 @@ The registry also holds earlier entries from separate rehearsal runs, including 
 - `entryId` binds the CID, scores, task and author on-chain. Binding the proof to those same values is planned hardening.
 - Score ranges are enforced in `zk/hash.py`, with a range check inside the circuit planned.
 - LLM output can vary slightly at temperature 0, so proofs use the stored scores.
-- The harness runs candidate code in a subprocess with no secrets and sockets blocked, and container isolation is the next step for untrusted code.
+- Model-written code runs in a Docker container with no network. That sandbox has unit tests but has not yet been run against a real Docker daemon.
 
 ## Third-party libraries
 
-Python: `httpx`, `fastapi`, `uvicorn`, `web3`, `eth-hash`, `sentence-transformers`, `ezkl`, `torch`, `onnx`. Solidity: OpenZeppelin, `forge-std`. The dashboard's libraries are listed in [dashboard/README.md](dashboard/README.md). Models run through Featherless. All other code was written during the hackathon.
+Python: `httpx`, `fastapi`, `uvicorn`, `web3`, `eth-hash`, `sentence-transformers`, `ezkl`, `torch`, `onnx`. Solidity: OpenZeppelin, `forge-std`. The dashboard's libraries are listed in [dashboard/README.md](dashboard/README.md). Models run through Featherless. The first version was written during the hackathon.
 
 ## License
 

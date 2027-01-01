@@ -15,7 +15,7 @@ import { Ripple } from "@/components/Ripple";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AutoEvolve",
+  title: "Reflective Evolve",
   description: "Self-improving agents you don't have to trust. They prove they improved, and they leave behind memory other agents can inherit.",
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { use, useCallback, useState } from "react";
 import "@/app/styles/run.css";
 import { MemoryPanel } from "@/components/MemoryPanel";
 import { NodeInspector } from "@/components/NodeInspector";
@@ -12,12 +12,13 @@ import { ScoreRibbon } from "@/components/ScoreRibbon";
 import { Transport } from "@/components/Transport";
 import { useRunRoute } from "@/lib/store";
 
-export default function RunPage({ params }: { params: { runId: string } }) {
-  const run = useRunRoute(params.runId);
+export default function RunPage({ params }: { params: Promise<{ runId: string }> }) {
+  const { runId } = use(params);
+  const run = useRunRoute(runId);
   const [selected, setSelected] = useState<string | null>(null);
   const toggle = useCallback((id: string) => rippleChange(() => setSelected((current) => (current === id ? null : id))), []);
 
-  if (!run) return <RunNotFound id={params.runId} />;
+  if (!run) return <RunNotFound id={runId} />;
 
   const node = selected ? run.nodes[selected] : undefined;
 
@@ -28,7 +29,7 @@ export default function RunPage({ params }: { params: { runId: string } }) {
       <div className="canvas">
         <div className="canvas-head">
           <RunStatus run={run} />
-          <Transport runId={params.runId} />
+          <Transport runId={runId} />
         </div>
         <RunCanvas run={run} selected={selected} onSelect={toggle} />
       </div>

@@ -29,7 +29,7 @@ export function GlassNav() {
           {link.label}
         </FloodLink>
       ))}
-      <a className="glass" href="https://github.com/Morizz00/HFT26-TEAM-42" target="_blank" rel="noreferrer">
+      <a className="glass" href="https://github.com/RoundtableCI/reflective-evolve" target="_blank" rel="noreferrer">
         Source
         <Glyph name="external" size={11} />
       </a>

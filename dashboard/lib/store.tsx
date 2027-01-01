@@ -61,7 +61,7 @@ export function RunsProvider({ children }: { children: React.ReactNode }) {
   const [liveRuns, setLiveRuns] = useState<string[]>([]);
   const [lastEventAt, setLastEventAt] = useState<number | null>(null);
 
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const cursor = useRef({ runId: null as string | null, index: 0, speed: 4 });
   const source = useRef<EventSource | null>(null);
   const mounted = useRef(true);

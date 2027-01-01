@@ -19,7 +19,7 @@ export function Sky({
 }: {
   palette: Palette;
   ridges?: React.MutableRefObject<PaintRidges | null>;
-  moon?: React.RefObject<HTMLDivElement>;
+  moon?: React.RefObject<HTMLDivElement | null>;
 }) {
   const still = useRef<HTMLCanvasElement>(null);
   const twinkling = useRef<HTMLCanvasElement>(null);

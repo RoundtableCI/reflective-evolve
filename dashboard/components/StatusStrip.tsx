@@ -31,7 +31,7 @@ export function StatusStrip() {
 
   return (
     <ul className="status-strip" aria-label="System status">
-      <li>AutoEvolve Protocol</li>
+      <li>Reflective Evolve</li>
       <li>Sepolia</li>
       {chain ? <li>Block {chain.block.toLocaleString("en-US")}</li> : null}
       <li>

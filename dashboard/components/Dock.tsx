@@ -51,8 +51,8 @@ export function Dock() {
 
   return (
     <header className="dock frost">
-      <Link href="/" className="wordmark" aria-label="AutoEvolve">
-        AutoEv<span className="moon-o">o</span>lve
+      <Link href="/" className="wordmark" aria-label="Reflective Evolve">
+        Reflective Ev<span className="moon-o">o</span>lve
       </Link>
       <div className="dock-tools">
         <label>

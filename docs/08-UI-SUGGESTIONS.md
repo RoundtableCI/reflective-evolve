@@ -2,7 +2,7 @@
 
 These ideas come from the ShadowLens frontend design deck, which is another project and unrelated to our problem statement. Take the ideas, not the deck: don't copy its branding, text or layouts. Our code has to be original, and our dusk palette and landing page should stay.
 
-Do the fix list first (real A/B numbers, remove the hard-coded "verified" badge and fake lessons, remove royalties, AutoEvolve wordmark). Everything here comes after that, and all of it is optional.
+Do the fix list first (real A/B numbers, remove the hard-coded "verified" badge and fake lessons, remove royalties, Reflective Evolve wordmark). Everything here comes after that, and all of it is optional.
 
 ## Do these first
 

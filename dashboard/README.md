@@ -1,4 +1,4 @@
-# AutoEvolve dashboard (Track D)
+# Reflective Evolve dashboard (Track D)
 
 Next.js frontend for the architecture in [docs/01](../docs/01-ARCHITECTURE.md), built to the contract in [docs/02](../docs/02-INTERFACES.md). It renders only from the event stream and bridge reads, and never imports agent code.
 

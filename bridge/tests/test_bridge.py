@@ -87,7 +87,9 @@ def test_pinata_failure_does_not_leak_the_jwt(tmp_path, monkeypatch):
     store = EntryStore(
         tmp_path, jwt="secret-jwt", transport=httpx.MockTransport(lambda request: httpx.Response(401))
     )
-    reply = TestClient(create_app(offline=False, store=store)).post("/pin", json=ENTRY)
+    monkeypatch.setenv("BRIDGE_TOKEN", "t")
+    client = TestClient(create_app(offline=False, store=store))
+    reply = client.post("/pin", json=ENTRY, headers={"Authorization": "Bearer t"})
     assert reply.status_code == 502
     assert "secret-jwt" not in reply.text
 
@@ -118,5 +120,16 @@ def test_sse_frame_format():
 def test_online_pin_returns_a_gateway_link(tmp_path, monkeypatch):
     monkeypatch.setenv("PINATA_JWT", "jwt")
     store = pinata(lambda request: httpx.Response(200, json={"data": {"cid": "bafyexamplecid"}}), tmp_path)
-    reply = TestClient(create_app(offline=False, store=store)).post("/pin", json=ENTRY).json()
+    monkeypatch.setenv("BRIDGE_TOKEN", "t")
+    client = TestClient(create_app(offline=False, store=store))
+    reply = client.post("/pin", json=ENTRY, headers={"Authorization": "Bearer t"}).json()
     assert reply["gateway_url"] == "https://gateway.pinata.cloud/ipfs/bafyexamplecid"
+
+
+def test_live_credentials_without_a_token_refuse_writes(tmp_path, monkeypatch):
+    monkeypatch.delenv("BRIDGE_TOKEN", raising=False)
+    monkeypatch.setenv("PINATA_JWT", "jwt")
+    store = pinata(lambda request: httpx.Response(200, json={"data": {"cid": "bafyexamplecid"}}), tmp_path)
+    client = TestClient(create_app(offline=False, store=store))
+    assert client.post("/pin", json=ENTRY).status_code == 503
+    assert client.post("/pin?offline=1", json=ENTRY).status_code == 503

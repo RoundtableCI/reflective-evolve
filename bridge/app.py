@@ -34,7 +34,7 @@ def create_app(offline=None, store=None, chain=None):
     token = os.environ.get("BRIDGE_TOKEN")
     hub = EventHub()
 
-    app = FastAPI(title="AutoEvolve bridge")
+    app = FastAPI(title="Reflective Evolve bridge")
     app.state.hub = hub
     app.add_middleware(
         CORSMiddleware,
@@ -44,7 +44,9 @@ def create_app(offline=None, store=None, chain=None):
     )
 
     def require_token(request: Request):
-        """Writes spend gas and feed the dashboard, so a public bridge must set BRIDGE_TOKEN."""
+        """Writes spend gas and Pinata quota, so a bridge holding either refuses them without a token."""
+        if not token and not offline and (chain is not None or jwt):
+            raise HTTPException(503, "Set BRIDGE_TOKEN before using a bridge with live credentials")
         if token and request.headers.get("authorization") != f"Bearer {token}":
             raise HTTPException(401, "Missing or wrong bridge token")
 

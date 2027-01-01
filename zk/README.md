@@ -1,4 +1,4 @@
-# zk/ — Person 3 (ZK + Contracts)
+# zk/
 
 EZKL circuit, proving scripts, Solidity verifier export. See `../docs/04-TRACK-ZK.md`.
 

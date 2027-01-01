@@ -32,7 +32,7 @@ interface Beat {
 const TAGLINE = "Self-improving AI agents. They prove they got better, and leave behind memory other agents can inherit.";
 
 const beatsFor = (facts: StoryFacts): Beat[] => [
-  { title: ["AutoEvolve"], note: TAGLINE },
+  { title: ["Reflective Evolve"], note: TAGLINE },
   {
     title: ["An agent writes V1."],
     note: "The generator solves a real coding task. First attempts usually break at the edges.",
@@ -83,7 +83,7 @@ const DAY_MS = 420;
 
 // The moon starts as the "o" of the wordmark. It lifts off over the first beat, then crosses the
 // sky and sets at dawn, and scrolling back retraces the same path to the letter.
-const MOON_WORD = "AutoEvolve";
+const MOON_WORD = "Evolve";
 const MOON_SKY_EM = 0.168;
 
 interface Moon {
@@ -430,9 +430,9 @@ export function Story({ facts }: { facts: StoryFacts }) {
               ))}
             </span>
           </span>
-          <span>AutoEvolve Protocol</span>
+          <span>Reflective Evolve</span>
           <span>CBIT Hacktoberfest 26</span>
-          <span>Team Hocking</span>
+          <span>RoundtableCI</span>
         </div>
         <GlassNav />
 
