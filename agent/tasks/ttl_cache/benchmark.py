@@ -10,7 +10,8 @@ def _time_per_op(m, capacity):
         cache.put(i, i)
     start = time.perf_counter()
     for i in range(OPS):
-        cache.get(i % capacity)
+        # Read the newest key: the worst case for a list scanned from the oldest end.
+        cache.get(capacity + i - 1)
         cache.put(capacity + i, i)
     return (time.perf_counter() - start) / OPS
 
